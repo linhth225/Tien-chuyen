@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Revision: Vocab 9-Tiền chuyên</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --primary: #5b6eae;
+            --primary-light: #8b9cd6;
+            --primary-dark: #2f3e75;
+            --accent: #e09f3e;
+            --accent-hover: #c5862b;
+            --bg-gradient: linear-gradient(135deg, #f3f6fb 0%, #e9f0fa 50%, #f7eff9 100%);
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #526075;
+            --correct: #2e7d32;
+            --correct-bg: #e8f5e9;
+            --incorrect: #c62828;
+            --incorrect-bg: #ffebee;
+            --blank-bg: #fff8dc;
+            --blank-border: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        #app {
+            width: 100%;
+            max-width: 880px;
+            position: relative;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 24px;
+            box-shadow: 0 14px 40px rgba(47, 62, 117, 0.12);
+            padding: 40px 44px;
+            text-align: center;
+            border: 1px solid rgba(91, 110, 174, 0.14);
+            transition: all 0.3s ease;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 14px;
+            border-bottom: 2px solid #f0f3f9;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 18px;
+            border-radius: 999px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            background: #eef2ff;
+            color: var(--primary-dark);
+        }
+
+        .score-badge {
+            background: #e8f5e9;
+            color: var(--correct);
+            font-size: 1.15rem;
+        }
+
+        .progress-bar-wrap {
+            width: 100%;
+            height: 9px;
+            background: #edf1f7;
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 26px;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--primary-light), var(--primary-dark));
+            transition: width 0.35s ease;
+        }
+
+        h1 {
+            color: var(--primary-dark);
+            font-size: 2.5rem;
+            margin: 0 0 12px 0;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            font-size: 1.4rem;
+            color: var(--primary);
+            font-weight: 700;
+            margin: 0 0 24px 0;
+        }
+
+        .start-desc {
+            font-size: 1.18rem;
+            color: var(--text-muted);
+            line-height: 1.65;
+            max-width: 650px;
+            margin: 0 auto 28px auto;
+        }
+
+        .type-tag {
+            display: inline-block;
+            background: #f3e8ff;
+            color: #6b21a8;
+            font-weight: 700;
+            font-size: 1.08rem;
+            padding: 6px 18px;
+            border-radius: 999px;
+            margin-bottom: 14px;
+        }
+
+        .meaning-vi {
+            font-size: 2.25rem;
+            font-weight: 800;
+            color: var(--primary-dark);
+            margin-bottom: 8px;
+            line-height: 1.3;
+        }
+
+        .meaning-en {
+            font-size: 1.25rem;
+            color: var(--text-muted);
+            font-style: italic;
+            margin-bottom: 22px;
+        }
+
+        .phrase-box {
+            background: #f8fafd;
+            border: 2px solid #d7e2f3;
+            border-radius: 16px;
+            padding: 20px 26px;
+            margin: 0 auto 18px auto;
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1e293b;
+            line-height: 1.45;
+        }
+
+        .blank-slot {
+            display: inline-block;
+            min-width: 115px;
+            padding: 2px 14px;
+            margin: 0 4px;
+            background: var(--blank-bg);
+            border-bottom: 4px solid var(--blank-border);
+            border-radius: 8px;
+            color: #b45309;
+            font-weight: 800;
+        }
+
+        .hint-box {
+            display: inline-block;
+            background: #fffbeb;
+            border: 1.5px solid #fde68a;
+            color: #b45309;
+            padding: 9px 20px;
+            border-radius: 12px;
+            font-size: 1.18rem;
+            font-weight: 700;
+            margin-bottom: 22px;
+        }
+
+        .input-wrap {
+            margin-bottom: 10px;
+        }
+
+        input[type="text"].answer-input {
+            font-size: 1.9rem;
+            font-weight: 700;
+            padding: 15px 22px;
+            width: 82%;
+            max-width: 540px;
+            border: 3px solid #cbd5e1;
+            border-radius: 14px;
+            text-align: center;
+            outline: none;
+            transition: all 0.25s ease;
+            background: #ffffff;
+            color: var(--text-main);
+        }
+
+        input[type="text"].answer-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(91, 110, 174, 0.18);
+        }
+
+        input.correct-input {
+            border-color: var(--correct) !important;
+            background-color: var(--correct-bg) !important;
+            color: var(--correct) !important;
+        }
+
+        input.incorrect-input {
+            border-color: var(--incorrect) !important;
+            background-color: var(--incorrect-bg) !important;
+            color: var(--incorrect) !important;
+        }
+
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 15px 34px;
+            font-size: 1.22rem;
+            font-weight: 700;
+            border-radius: 12px;
+            cursor: pointer;
+            margin-top: 14px;
+            transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: 0 6px 16px rgba(91, 110, 174, 0.25);
+        }
+
+        .btn:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-next {
+            background-color: var(--accent);
+            box-shadow: 0 6px 16px rgba(224, 159, 62, 0.28);
+        }
+
+        .btn-next:hover {
+            background-color: var(--accent-hover);
+        }
+
+        /* Inline Feedback Section */
+        #feedback-section {
+            margin-top: 26px;
+            padding: 24px 28px;
+            border-radius: 18px;
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .status-text {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .correct-ans-pill {
+            display: inline-block;
+            background: #e8f5e9;
+            color: var(--correct);
+            border: 1.5px solid #a5d6a7;
+            padding: 6px 16px;
+            border-radius: 999px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .feedback-word-row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 6px;
+        }
+
+        .feedback-word {
+            font-size: 2.3rem;
+            font-weight: 800;
+            color: var(--primary-dark);
+        }
+
+        .feedback-word .hl {
+            background: #fef08a;
+            color: #854d0e;
+            padding: 2px 9px;
+            border-radius: 8px;
+        }
+
+        .speak-btn {
+            background: #eef2ff;
+            border: 2px solid #c7d2fe;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            font-size: 1.55rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s, background 0.2s;
+        }
+
+        .speak-btn:hover {
+            transform: scale(1.1);
+            background: #dbeafe;
+        }
+
+        .feedback-ipa {
+            font-size: 1.4rem;
+            color: #c2410c;
+            font-family: 'Lucida Sans Unicode', 'Segoe UI', sans-serif;
+            margin-bottom: 16px;
+            font-weight: 600;
+        }
+
+        .feedback-details {
+            text-align: left;
+            background: #ffffff;
+            padding: 16px 20px;
+            border-left: 5px solid var(--primary);
+            border-radius: 10px;
+            font-size: 1.2rem;
+            color: #334155;
+            line-height: 1.55;
+            margin-bottom: 14px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+
+        /* End Screen Form */
+        .final-score-big {
+            font-size: 3.2rem;
+            font-weight: 900;
+            color: var(--correct);
+            margin: 10px 0 24px 0;
+        }
+
+        .form-group {
+            margin: 0 auto 18px auto;
+            max-width: 460px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin-bottom: 8px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 14px 16px;
+            font-size: 1.18rem;
+            border: 2px solid #cbd5e1;
+            border-radius: 12px;
+            outline: none;
+        }
+
+        .form-group input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(91, 110, 174, 0.16);
+        }
+
+        .hidden { display: none !important; }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+
+        .shake {
+            animation: shake 0.35s ease;
+        }
+
+        @media (max-width: 600px) {
+            .card { padding: 26px 20px; }
+            h1 { font-size: 1.9rem; }
+            .meaning-vi { font-size: 1.65rem; }
+            .phrase-box { font-size: 1.5rem; padding: 16px; }
+            input[type="text"].answer-input { width: 100%; font-size: 1.5rem; }
+            .feedback-word { font-size: 1.7rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="app">
+    <!-- Màn hình bắt đầu -->
+    <div id="start-screen" class="card">
+        <h1>Revision: Vocab 9-Tiền chuyên</h1>
+        <div class="subtitle">Ôn tập 27 Từ vựng & Cụm từ / Thành ngữ</div>
+        <p class="start-desc">
+            Đọc nghĩa tiếng Việt, từ loại và gợi ý để điền từ còn thiếu hoàn thiện cụm từ / thành ngữ.<br>
+            Thứ tự câu hỏi được <strong>xáo trộn ngẫu nhiên</strong> ở mỗi lượt chơi.<br>
+            Nhấn <strong>Enter</strong> để kiểm tra và nhấn <strong>Enter</strong> lần nữa để sang câu tiếp theo.
+        </p>
+        <button class="btn" onclick="startGame()">Bắt Đầu Ngay (Enter)</button>
+    </div>
+
+    <!-- Màn hình chơi game -->
+    <div id="game-screen" class="card hidden">
+        <div class="top-bar">
+            <span class="badge">Câu <span id="current-q-index">1</span> / <span id="total-q">27</span></span>
+            <span class="badge score-badge">Điểm: <span id="score-display">0</span></span>
+        </div>
+        <div class="progress-bar-wrap">
+            <div class="progress-bar-fill" id="progress-fill"></div>
+        </div>
+
+        <div class="type-tag" id="question-type"></div>
+        <div class="meaning-vi" id="question-meaning-vi"></div>
+        <div class="meaning-en" id="question-meaning-en"></div>
+
+        <div class="phrase-box" id="question-phrase"></div>
+        <div class="hint-box" id="question-hint"></div>
+
+        <div class="input-wrap">
+            <input type="text" id="answer-input" class="answer-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Nhập đáp án của bạn...">
+        </div>
+        <button class="btn" id="submit-btn" onclick="checkAnswer()">Kiểm tra (Enter)</button>
+
+        <!-- Phần đáp án hiển thị trực tiếp (Inline - không pop-up) -->
+        <div id="feedback-section" class="hidden">
+            <div id="feedback-status" class="status-text"></div>
+            <div id="correct-answer-box" class="correct-ans-pill hidden"></div>
+
+            <div class="feedback-word-row">
+                <div class="feedback-word" id="feedback-word"></div>
+                <button class="speak-btn" id="replay-tts-btn" title="Nghe lại phát âm">🔊</button>
+            </div>
+            <div class="feedback-ipa" id="feedback-ipa"></div>
+
+            <div class="feedback-details">
+                <strong>Ví dụ:</strong> <span id="feedback-example-text"></span>
+            </div>
+
+            <button class="btn btn-next" id="next-btn" onclick="nextQuestion()">Tiếp tục (Enter)</button>
+        </div>
+    </div>
+
+    <!-- Màn hình kết thúc & Form nộp điểm Google Sheets -->
+    <div id="end-screen" class="card hidden">
+        <h1>Hoàn Thành Xuất Sắc! 🎉</h1>
+        <p style="font-size: 1.3rem; color: var(--text-muted); margin-bottom: 6px;">Kết quả bài Vocab 9-Tiền chuyên</p>
+        <div class="final-score-big" id="final-score"></div>
+
+        <form id="submit-form" onsubmit="submitScore(event)">
+            <div class="form-group">
+                <label for="student-name">Tên học sinh:</label>
+                <input type="text" id="student-name" name="Tên học sinh" placeholder="Nhập họ và tên của bạn..." required>
+            </div>
+            <input type="hidden" name="Tên Bài" value="Vocab 9-Tiền chuyên">
+            <input type="hidden" id="hidden-score" name="Điểm số">
+            <input type="hidden" id="hidden-total" name="Tổng câu">
+
+            <button type="submit" class="btn" id="form-submit-btn">Nộp Điểm</button>
+        </form>
+        <div id="form-message" style="margin-top: 16px; font-weight: 700; font-size: 1.2rem;"></div>
+        <button class="btn btn-next" style="margin-top: 20px;" onclick="startGame()">Chơi Lại (Random mới)</button>
+    </div>
+</div>
+
+<script>
+    // Dữ liệu 27 từ/cụm từ trích xuất từ 4 ảnh bài Vocab 9-Tiền chuyên
+    const vocabData = [
+        {
+            full: "compulsory education",
+            prompt: "___ education",
+            answer: "compulsory",
+            type: "n. phr.",
+            ipa: "/kəmˈpʌlsəri ˌedʒuˈkeɪʃən/",
+            meaningEn: "Education that children must receive by law",
+            meaningVi: "Giáo dục bắt buộc",
+            example: "Compulsory education ensures that children can learn basic skills."
+        },
+        {
+            full: "private school",
+            prompt: "___ school",
+            answer: "private",
+            type: "n. phr.",
+            ipa: "/ˌpraɪvət ˈskuːl/",
+            meaningEn: "A school that is not run by the government",
+            meaningVi: "Trường tư thục",
+            example: "Her parents decided to send her to a private school."
+        },
+        {
+            full: "learn by heart",
+            prompt: "learn by ___",
+            answer: "heart",
+            type: "v. phr.",
+            ipa: "/ˌlɜːn baɪ ˈhɑːt/",
+            meaningEn: "To remember something exactly",
+            meaningVi: "Học thuộc lòng",
+            example: "We had to learn ten new English expressions by heart."
+        },
+        {
+            full: "take notes",
+            prompt: "___ notes",
+            answer: "take",
+            type: "v. phr.",
+            ipa: "/ˌteɪk ˈnəʊts/",
+            meaningEn: "To write down important information",
+            meaningVi: "Ghi chép",
+            example: "I take notes during lessons so that I can review them later."
+        },
+        {
+            full: "do research",
+            prompt: "___ research",
+            answer: "do",
+            type: "v. phr.",
+            ipa: "/ˌduː rɪˈsɜːtʃ/",
+            meaningEn: "To study a subject to find information",
+            meaningVi: "Nghiên cứu, tìm hiểu",
+            example: "Students need to do research before preparing their science projects."
+        },
+        {
+            full: "pay attention",
+            prompt: "pay ___",
+            answer: "attention",
+            type: "v. phr.",
+            ipa: "/ˌpeɪ əˈtenʃən/",
+            meaningEn: "To listen or watch carefully",
+            meaningVi: "Chú ý",
+            example: "You should pay attention when the teacher explains a new grammar point."
+        },
+        {
+            full: "concentrate on",
+            prompt: "concentrate ___",
+            answer: "on",
+            type: "v. phr.",
+            ipa: "/ˈkɒnsəntreɪt ɒn/",
+            meaningEn: "To give all your attention to something",
+            meaningVi: "Tập trung vào",
+            example: "I find it easier to concentrate on my work in a quiet room."
+        },
+        {
+            full: "make progress",
+            prompt: "___ progress",
+            answer: "make",
+            type: "v. phr.",
+            ipa: "/ˌmeɪk ˈprəʊɡres/",
+            meaningEn: "To improve or develop",
+            meaningVi: "Tiến bộ",
+            example: "She has made great progress in English this semester."
+        },
+        {
+            full: "improve your skills",
+            prompt: "___ your skills",
+            answer: "improve",
+            type: "v. phr.",
+            ipa: "/ɪmˌpruːv jɔː ˈskɪlz/",
+            meaningEn: "To become better at doing something",
+            meaningVi: "Cải thiện kỹ năng",
+            example: "Reading English books regularly can help you improve your language skills."
+        },
+        {
+            full: "hand in homework",
+            prompt: "___ homework",
+            answer: "hand in",
+            type: "v. phr.",
+            ipa: "/ˌhænd ɪn ˈhəʊmwɜːk/",
+            meaningEn: "To give completed homework to a teacher",
+            meaningVi: "Nộp bài tập về nhà",
+            example: "Students must hand in their homework before Friday."
+        },
+        {
+            full: "keep up with",
+            prompt: "___",
+            answer: "keep up with",
+            type: "v. phr.",
+            ipa: "/ˌkiːp ˈʌp wɪð/",
+            meaningEn: "To continue at the same speed or level as others",
+            meaningVi: "Theo kịp",
+            example: "He studies every evening to keep up with the rest of his class."
+        },
+        {
+            full: "give a presentation",
+            prompt: "___ a presentation",
+            answer: "give",
+            type: "v. phr.",
+            ipa: "/ˌɡɪv ə ˌprezənˈteɪʃən/",
+            meaningEn: "To talk to a group about a topic",
+            meaningVi: "Thuyết trình",
+            example: "Each group will give a presentation about environmental problems."
+        },
+        {
+            full: "take part in",
+            prompt: "___ part in",
+            answer: "take",
+            type: "v. phr.",
+            ipa: "/ˌteɪk ˈpɑːt ɪn/",
+            meaningEn: "To join an activity",
+            meaningVi: "Tham gia",
+            example: "I want to take part in the school debate competition."
+        },
+        {
+            full: "give feedback",
+            prompt: "give ___",
+            answer: "feedback",
+            type: "v. phr.",
+            ipa: "/ˌɡɪv ˈfiːdbæk/",
+            meaningEn: "To tell someone how well they have done",
+            meaningVi: "Đưa ra nhận xét, phản hồi",
+            example: "The teacher gave me feedback on my essay so I could improve it."
+        },
+        {
+            full: "learn from mistakes",
+            prompt: "learn ___ mistakes",
+            answer: "from",
+            type: "v. phr.",
+            ipa: "/ˌlɜːn frəm mɪˈsteɪks/",
+            meaningEn: "To use mistakes to become better",
+            meaningVi: "Học hỏi từ những sai lầm",
+            example: "Students should learn from mistakes instead of being afraid of them."
+        },
+        {
+            full: "take an exam",
+            prompt: "___ an exam",
+            answer: "take",
+            type: "v. phr.",
+            ipa: "/ˌteɪk ən ɪɡˈzæm/",
+            meaningEn: "To do an official test",
+            meaningVi: "Làm bài thi",
+            example: "We will take an important English exam at the end of the month."
+        },
+        {
+            full: "pass an exam",
+            prompt: "___ an exam",
+            answer: "pass",
+            type: "v. phr.",
+            ipa: "/ˌpɑːs ən ɪɡˈzæm/",
+            meaningEn: "To get a good enough result in a test",
+            meaningVi: "Thi đỗ",
+            example: "He studied hard and managed to pass the final exam."
+        },
+        {
+            full: "fail an exam",
+            prompt: "___ an exam",
+            answer: "fail",
+            type: "v. phr.",
+            ipa: "/ˌfeɪl ən ɪɡˈzæm/",
+            meaningEn: "To get a result that is not good enough to pass",
+            meaningVi: "Thi trượt",
+            example: "If you fail an exam, you should find out what you need to improve."
+        },
+        {
+            full: "get good grades",
+            prompt: "___ good grades",
+            answer: "get",
+            type: "v. phr.",
+            ipa: "/ˌɡet ɡʊd ˈɡreɪdz/",
+            meaningEn: "To receive high marks at school",
+            meaningVi: "Đạt điểm tốt",
+            example: "She gets good grades because she reviews her lessons regularly."
+        },
+        {
+            full: "revise for an exam",
+            prompt: "___ for an exam",
+            answer: "revise",
+            type: "v. phr.",
+            ipa: "/rɪˌvaɪz fər ən ɪɡˈzæm/",
+            meaningEn: "To study again before a test",
+            meaningVi: "Ôn thi",
+            example: "I usually revise for an exam by reviewing my notes and doing practice tests."
+        },
+        {
+            full: "meet a deadline",
+            prompt: "___ a deadline",
+            answer: "meet",
+            type: "v. phr.",
+            ipa: "/ˌmiːt ə ˈdedlaɪn/",
+            meaningEn: "To finish something by the required time",
+            meaningVi: "Hoàn thành đúng hạn",
+            example: "Planning my study time helps me meet every homework deadline."
+        },
+        {
+            full: "make a mistake",
+            prompt: "___ a mistake",
+            answer: "make",
+            type: "v. phr.",
+            ipa: "/ˌmeɪk ə mɪˈsteɪk/",
+            meaningEn: "To do something incorrectly",
+            meaningVi: "Mắc lỗi",
+            example: "I made a mistake in the last question because I read it too quickly."
+        },
+        {
+            full: "under pressure",
+            prompt: "___ pressure",
+            answer: "under",
+            type: "prep. phr.",
+            ipa: "/ˌʌndə ˈpreʃə(r)/",
+            meaningEn: "In a difficult situation that makes you feel stressed",
+            meaningVi: "Chịu áp lực",
+            example: "Some students find it difficult to think clearly under pressure during exams."
+        },
+        {
+            full: "broaden your knowledge",
+            prompt: "___ your knowledge",
+            answer: "broaden",
+            type: "v. phr.",
+            ipa: "/ˌbrɔːdn jɔː ˈnɒlɪdʒ/",
+            meaningEn: "To learn more about different things",
+            meaningVi: "Mở rộng kiến thức",
+            example: "Travelling and reading can broaden your knowledge of the world."
+        },
+        {
+            full: "lifelong learning",
+            prompt: "___ learning",
+            answer: "lifelong",
+            type: "n. phr.",
+            ipa: "/ˌlaɪflɒŋ ˈlɜːnɪŋ/",
+            meaningEn: "Learning throughout your life",
+            meaningVi: "Học tập suốt đời",
+            example: "Lifelong learning helps people adapt to changes in the modern world."
+        },
+        {
+            full: "fall behind",
+            prompt: "fall ___",
+            answer: "behind",
+            type: "v. phr.",
+            ipa: "/ˌfɔːl bɪˈhaɪnd/",
+            meaningEn: "To make less progress than expected",
+            meaningVi: "Bị tụt lại phía sau",
+            example: "If students miss too many lessons, they may fall behind in their studies."
+        },
+        {
+            full: "learn the hard way",
+            prompt: "learn the ___ way",
+            answer: "hard",
+            type: "idiom",
+            ipa: "/ˌlɜːn ðə ˈhɑːd weɪ/",
+            meaningEn: "To learn something through a difficult experience",
+            meaningVi: "Rút ra bài học qua trải nghiệm khó khăn",
+            example: "I learnt the hard way that leaving homework until the last minute is a bad idea."
+        }
+    ];
+
+    const scriptURL = 'https://script.google.com/macros/s/AKfycbyrxj61ncz70W6Jn2-BHLkr6jEDb6bJjRthGdOfIk4oQEeGyEy7MgeG9osBdEUuExSh/exec';
+
+    let questions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let isAnswering = true;
+
+    // Web Audio API cho hiệu ứng âm thanh Đúng / Sai
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    const audioCtx = new AudioContextClass();
+
+    function playTone(freq, type, duration, startTimeOffset = 0, volume = 0.12) {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        const start = audioCtx.currentTime + startTimeOffset;
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(volume, start);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(start);
+        osc.stop(start + duration);
+    }
+
+    function playCorrectSound() {
+        playTone(587.33, 'sine', 0.12, 0);     // D5
+        playTone(783.99, 'sine', 0.14, 0.1);   // G5
+        playTone(1046.50, 'sine', 0.22, 0.2);  // C6
+    }
+
+    function playWrongSound() {
+        playTone(260, 'sawtooth', 0.18, 0, 0.08);
+        playTone(200, 'sawtooth', 0.25, 0.14, 0.08);
+    }
+
+    // Tự động chuyển sth -> something, sb -> somebody trước khi đọc
+    function formatTTS(text) {
+        return text
+            .replace(/\bsth\b/gi, 'something')
+            .replace(/\bst\b/gi, 'something')
+            .replace(/\bsb\b/gi, 'somebody');
+    }
+
+    function playTTS(text) {
+        if (!('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(formatTTS(text));
+        utterance.lang = 'en-GB';
+        utterance.rate = 0.92;
+        window.speechSynthesis.speak(utterance);
+    }
+
+    // Xáo trộn mảng (Fisher-Yates)
+    function shuffle(array) {
+        const arr = [...array];
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    // Tạo gợi ý rõ ràng: số lượng từ + chữ cái đầu tiên
+    function generateHint(answer) {
+        const words = answer.trim().split(/\s+/);
+        if (words.length === 1) {
+            return `Gợi ý: 1 từ • ${words[0].length} chữ cái • bắt đầu bằng "${words[0][0].toLowerCase()}"`;
+        } else {
+            const initials = words.map(w => `${w[0].toLowerCase()}...`).join(' ');
+            return `Gợi ý: ${words.length} từ • bắt đầu bằng "${initials}"`;
+        }
+    }
+
+    function renderPromptHTML(promptStr) {
+        return promptStr.replace('___', '<span class="blank-slot">_____</span>');
+    }
+
+    function renderHighlightedFull(fullStr, answerStr) {
+        const escaped = answerStr.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const regex = new RegExp(`\\b(${escaped})\\b`, 'i');
+        return fullStr.replace(regex, '<span class="hl">$1</span>');
+    }
+
+    function startGame() {
+        questions = shuffle(vocabData);
+        currentIndex = 0;
+        score = 0;
+
+        document.getElementById('total-q').innerText = questions.length;
+        document.getElementById('score-display').innerText = score;
+        document.getElementById('form-message').innerText = '';
+        const formBtn = document.getElementById('form-submit-btn');
+        formBtn.disabled = false;
+        formBtn.innerText = 'Nộp Điểm';
+        document.getElementById('student-name').value = '';
+
+        document.getElementById('start-screen').classList.add('hidden');
+        document.getElementById('end-screen').classList.add('hidden');
+        document.getElementById('game-screen').classList.remove('hidden');
+
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        const q = questions[currentIndex];
+        document.getElementById('current-q-index').innerText = currentIndex + 1;
+        document.getElementById('progress-fill').style.width = `${(currentIndex / questions.length) * 100}%`;
+
+        document.getElementById('question-type').innerText = `Từ loại: ${q.type}`;
+        document.getElementById('question-meaning-vi').innerText = q.meaningVi;
+        document.getElementById('question-meaning-en').innerText = q.meaningEn;
+
+        const phraseEl = document.getElementById('question-phrase');
+        if (q.prompt === '___') {
+            phraseEl.innerHTML = '<span class="blank-slot">Nhập cả cụm từ</span>';
+        } else {
+            phraseEl.innerHTML = renderPromptHTML(q.prompt);
+        }
+
+        document.getElementById('question-hint').innerText = generateHint(q.answer);
+
+        const inputEl = document.getElementById('answer-input');
+        inputEl.value = '';
+        inputEl.className = 'answer-input';
+        inputEl.disabled = false;
+
+        document.getElementById('feedback-section').classList.add('hidden');
+        document.getElementById('submit-btn').classList.remove('hidden');
+
+        isAnswering = true;
+        setTimeout(() => inputEl.focus(), 50);
+    }
+
+    function normalizeAnswer(str) {
+        return str.trim().toLowerCase().replace(/\s+/g, ' ');
+    }
+
+    function checkAnswer() {
+        if (!isAnswering) return;
+
+        const inputEl = document.getElementById('answer-input');
+        const userNorm = normalizeAnswer(inputEl.value);
+        const currentQ = questions[currentIndex];
+        const correctNorm = normalizeAnswer(currentQ.answer);
+
+        inputEl.disabled = true;
+        isAnswering = false;
+
+        const statusEl = document.getElementById('feedback-status');
+        const correctAnsBox = document.getElementById('correct-answer-box');
+
+        if (userNorm === correctNorm) {
+            score++;
+            document.getElementById('score-display').innerText = score;
+            inputEl.classList.add('correct-input');
+            playCorrectSound();
+            statusEl.innerText = '🎉 CHÍNH XÁC!';
+            statusEl.style.color = 'var(--correct)';
+            correctAnsBox.classList.add('hidden');
+
+            confetti({
+                particleCount: 35,
+                spread: 60,
+                origin: { y: 0.7 }
+            });
+        } else {
+            // Giữ nguyên lỗi sai chính tả của học sinh trong ô nhập liệu để đối chiếu
+            inputEl.classList.add('incorrect-input', 'shake');
+            playWrongSound();
+            statusEl.innerText = '❌ CHƯA CHÍNH XÁC!';
+            statusEl.style.color = 'var(--incorrect)';
+            correctAnsBox.innerText = `Đáp án đúng: ${currentQ.answer}`;
+            correctAnsBox.classList.remove('hidden');
+        }
+
+        document.getElementById('feedback-word').innerHTML = renderHighlightedFull(currentQ.full, currentQ.answer);
+        document.getElementById('feedback-ipa').innerText = currentQ.ipa;
+        document.getElementById('feedback-example-text').innerText = currentQ.example;
+
+        document.getElementById('replay-tts-btn').onclick = () => playTTS(currentQ.full);
+
+        document.getElementById('feedback-section').classList.remove('hidden');
+        document.getElementById('submit-btn').classList.add('hidden');
+
+        // Tự động phát âm từ vựng / cụm từ (không đọc ví dụ)
+        playTTS(currentQ.full);
+
+        setTimeout(() => document.getElementById('next-btn').focus(), 100);
+    }
+
+    function nextQuestion() {
+        window.speechSynthesis.cancel();
+        currentIndex++;
+        if (currentIndex < questions.length) {
+            loadQuestion();
+        } else {
+            endGame();
+        }
+    }
+
+    function endGame() {
+        document.getElementById('progress-fill').style.width = '100%';
+        document.getElementById('game-screen').classList.add('hidden');
+        document.getElementById('end-screen').classList.remove('hidden');
+
+        document.getElementById('final-score').innerText = `${score} / ${questions.length}`;
+        document.getElementById('hidden-score').value = score;
+        document.getElementById('hidden-total').value = questions.length;
+
+        fireEndConfetti();
+        setTimeout(() => document.getElementById('student-name').focus(), 150);
+    }
+
+    function fireEndConfetti() {
+        const duration = 3000;
+        const end = Date.now() + duration;
+        const interval = setInterval(() => {
+            if (Date.now() > end) return clearInterval(interval);
+            confetti({
+                particleCount: 45,
+                startVelocity: 30,
+                spread: 360,
+                origin: { x: Math.random() * 0.4 + 0.1, y: Math.random() * 0.4 }
+            });
+            confetti({
+                particleCount: 45,
+                startVelocity: 30,
+                spread: 360,
+                origin: { x: Math.random() * 0.4 + 0.5, y: Math.random() * 0.4 }
+            });
+        }, 280);
+    }
+
+    function submitScore(e) {
+        e.preventDefault();
+        const btn = document.getElementById('form-submit-btn');
+        const msg = document.getElementById('form-message');
+        btn.innerText = 'Đang nộp...';
+        btn.disabled = true;
+
+        const form = document.getElementById('submit-form');
+        const urlEncodedData = new URLSearchParams(new FormData(form)).toString();
+
+        fetch(scriptURL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: urlEncodedData,
+            mode: 'no-cors'
+        })
+        .then(() => {
+            msg.innerText = '✅ Nộp điểm thành công!';
+            msg.style.color = 'var(--correct)';
+            btn.innerText = 'Đã nộp';
+        })
+        .catch(() => {
+            msg.innerText = '❌ Lỗi mạng: Không thể nộp điểm. Vui lòng thử lại.';
+            msg.style.color = 'var(--incorrect)';
+            btn.innerText = 'Nộp Điểm';
+            btn.disabled = false;
+        });
+    }
+
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Enter') {
+            const startVisible = !document.getElementById('start-screen').classList.contains('hidden');
+            const gameVisible = !document.getElementById('game-screen').classList.contains('hidden');
+
+            if (startVisible) {
+                event.preventDefault();
+                startGame();
+            } else if (gameVisible) {
+                event.preventDefault();
+                if (isAnswering) {
+                    checkAnswer();
+                } else {
+                    nextQuestion();
+                }
+            }
+        }
+    });
+</script>
+</body>
+</html>
