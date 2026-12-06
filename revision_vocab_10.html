@@ -268,14 +268,24 @@
       color: #1e293b;
     }
 
-    .blank-slot {
+    .word-blank {
       display: inline-block;
-      min-width: 150px;
+      min-width: 140px;
       border-bottom: 4px solid #d97706;
       color: #b45309;
-      padding: 0 14px;
-      margin: 0 4px;
+      padding: 0 10px 2px;
+      margin: 0 6px;
+      text-align: left;
       letter-spacing: 0.04em;
+    }
+
+    .word-count-note {
+      display: inline-block;
+      font-size: 0.72em;
+      font-weight: 700;
+      color: #92400e;
+      margin-left: 8px;
+      vertical-align: middle;
     }
 
     .input-group {
@@ -1036,13 +1046,14 @@
       return `${words.length} từ bắt đầu bằng "${initials}"`;
     }
 
-    // Build blank visual cue
-    function buildBlankCue(answerText) {
+    // Build visual word blanks: 1 continuous blank line per word + starting letter + (cần điền X từ)
+    function buildBlankCueHtml(answerText) {
       const words = answerText.trim().split(/\s+/);
-      if (words.length === 1) {
-        return `${words[0][0]}______`;
-      }
-      return words.map(w => `${w[0]}____`).join(" ");
+      const blanksHtml = words
+        .map(w => `<span class="word-blank">${w[0].toLowerCase()}</span>`)
+        .join(" ");
+      const countNote = `<span class="word-count-note">(cần điền ${words.length} từ)</span>`;
+      return `${blanksHtml} ${countNote}`;
     }
 
     function normalize(str) {
@@ -1204,14 +1215,11 @@
       meaningVi.textContent = currentItem.meaningVi;
       meaningEn.textContent = currentItem.meaningEn;
 
-      const cue = buildBlankCue(currentItem.answer);
+      const cueHtml = buildBlankCueHtml(currentItem.answer);
       if (currentItem.template) {
-        phrasePrompt.innerHTML = currentItem.template.replace(
-          "___",
-          `<span class="blank-slot">${cue}</span>`
-        );
+        phrasePrompt.innerHTML = currentItem.template.replace("___", cueHtml);
       } else {
-        phrasePrompt.innerHTML = `<span class="blank-slot">${cue}</span>`;
+        phrasePrompt.innerHTML = cueHtml;
       }
 
       answerInput.value = "";
