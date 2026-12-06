@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Revision-vocab 10</title>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #fdf2f8 0%, #eff6ff 50%, #f0fdf4 100%);
+      --card-bg: #ffffff;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --accent-sky: #e0f2fe;
+      --accent-sky-text: #075985;
+      --accent-amber: #fef3c7;
+      --accent-amber-text: #92400e;
+      --accent-purple: #f3e8ff;
+      --accent-purple-text: #6b21a8;
+      --text-main: #0f172a;
+      --text-sub: #334155;
+      --text-muted: #64748b;
+      --border: #cbd5e1;
+      --correct: #16a34a;
+      --correct-bg: #f0fdf4;
+      --wrong: #dc2626;
+      --wrong-bg: #fef2f2;
+      --shadow: 0 20px 44px -12px rgba(15, 23, 42, 0.14);
+      --radius: 24px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+      line-height: 1.5;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 860px;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      font-size: clamp(1.2rem, 2.6vw, 1.5rem);
+      font-weight: 900;
+      color: #1e1b4b;
+      letter-spacing: -0.01em;
+    }
+
+    .top-pills {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      border: 2px solid #e2e8f0;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #1e293b;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+
+    .status-pill.score-pill {
+      background: var(--primary-soft);
+      border-color: #c7d2fe;
+      color: var(--primary);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 14px;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1.5px solid #e2e8f0;
+      margin-bottom: 20px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #6366f1, #38bdf8, #34d399);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 2px solid rgba(255, 255, 255, 0.95);
+      padding: clamp(26px, 4vw, 42px);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Start Screen */
+    .start-screen {
+      text-align: center;
+    }
+
+    .badge-hero {
+      display: inline-block;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 0.98rem;
+      padding: 8px 20px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .start-screen h1 {
+      font-size: clamp(1.9rem, 4.2vw, 2.65rem);
+      font-weight: 900;
+      color: #0f172a;
+      margin-bottom: 12px;
+      line-height: 1.2;
+    }
+
+    .start-desc {
+      font-size: 1.2rem;
+      color: var(--text-sub);
+      max-width: 650px;
+      margin: 0 auto 28px;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 16px;
+      margin-bottom: 30px;
+      text-align: left;
+    }
+
+    .info-box {
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 16px 18px;
+    }
+
+    .info-box strong {
+      display: block;
+      font-size: 1.08rem;
+      color: #1e293b;
+      margin-bottom: 4px;
+    }
+
+    .info-box span {
+      font-size: 0.98rem;
+      color: var(--text-muted);
+    }
+
+    /* Question Screen */
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .tag-pos {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .tag-idiom {
+      background: var(--accent-purple);
+      color: var(--accent-purple-text);
+    }
+
+    .tag-hint {
+      background: var(--accent-sky);
+      color: var(--accent-sky-text);
+    }
+
+    .meaning-box {
+      background: #f8fafc;
+      border-left: 7px solid #6366f1;
+      border-radius: 18px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+    }
+
+    .meaning-label {
+      font-size: 0.94rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .meaning-vi {
+      font-size: clamp(1.55rem, 3.4vw, 2.05rem);
+      font-weight: 900;
+      color: #0f172a;
+      line-height: 1.35;
+    }
+
+    .meaning-en {
+      margin-top: 8px;
+      font-size: 1.15rem;
+      color: #334155;
+      font-weight: 600;
+    }
+
+    .meaning-en span {
+      color: #4f46e5;
+      font-style: italic;
+    }
+
+    .phrase-prompt {
+      text-align: center;
+      background: #fffbeb;
+      border: 2.5px dashed #f59e0b;
+      border-radius: 18px;
+      padding: 18px 20px;
+      margin-bottom: 20px;
+      font-size: clamp(1.45rem, 3vw, 1.9rem);
+      font-weight: 900;
+      color: #1e293b;
+    }
+
+    .blank-slot {
+      display: inline-block;
+      min-width: 150px;
+      border-bottom: 4px solid #d97706;
+      color: #b45309;
+      padding: 0 14px;
+      margin: 0 4px;
+      letter-spacing: 0.04em;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 14px;
+      align-items: stretch;
+      flex-wrap: wrap;
+    }
+
+    .answer-input {
+      flex: 1 1 300px;
+      font-size: clamp(1.35rem, 3vw, 1.75rem);
+      font-weight: 800;
+      padding: 16px 22px;
+      border: 3px solid var(--border);
+      border-radius: 18px;
+      outline: none;
+      color: #0f172a;
+      background: #ffffff;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+
+    .answer-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.16);
+    }
+
+    .answer-input.is-correct {
+      border-color: var(--correct);
+      background: var(--correct-bg);
+      color: #14532d;
+    }
+
+    .answer-input.is-wrong {
+      border-color: var(--wrong);
+      background: var(--wrong-bg);
+      color: #991b1b;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      padding: 16px 28px;
+      border-radius: 18px;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 8px 20px -6px rgba(79, 70, 229, 0.5);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-next {
+      background: #0f172a;
+      color: #ffffff;
+      width: 100%;
+      margin-top: 18px;
+      font-size: 1.18rem;
+    }
+
+    .btn-next:hover {
+      background: #1e293b;
+    }
+
+    .btn-audio {
+      background: #ffffff;
+      color: #1e293b;
+      border: 2px solid #cbd5e1;
+      padding: 10px 18px;
+      font-size: 1.05rem;
+      border-radius: 14px;
+    }
+
+    .btn-audio:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+
+    .enter-tip {
+      margin-top: 10px;
+      font-size: 0.98rem;
+      color: var(--text-muted);
+      text-align: right;
+    }
+
+    /* Inline Feedback Box */
+    .feedback-panel {
+      margin-top: 20px;
+      border-radius: 20px;
+      padding: 22px 24px;
+      border: 2.5px solid transparent;
+      animation: fadeSlide 0.24s ease;
+    }
+
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .feedback-panel.correct {
+      background: var(--correct-bg);
+      border-color: #86efac;
+    }
+
+    .feedback-panel.wrong {
+      background: var(--wrong-bg);
+      border-color: #fca5a5;
+    }
+
+    .feedback-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .feedback-status {
+      font-size: 1.3rem;
+      font-weight: 900;
+    }
+
+    .feedback-panel.correct .feedback-status {
+      color: #15803d;
+    }
+
+    .feedback-panel.wrong .feedback-status {
+      color: #b91c1c;
+    }
+
+    .answer-display {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .correct-word {
+      font-size: clamp(1.55rem, 3.2vw, 2.1rem);
+      font-weight: 900;
+      color: #0f172a;
+    }
+
+    .correct-word mark {
+      background: #fef08a;
+      color: #0f172a;
+      padding: 2px 10px;
+      border-radius: 8px;
+    }
+
+    .ipa-text {
+      font-size: 1.22rem;
+      font-weight: 700;
+      color: #4338ca;
+      background: #ffffff;
+      padding: 6px 14px;
+      border-radius: 12px;
+      border: 1.5px solid #e2e8f0;
+    }
+
+    .example-box {
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-size: 1.15rem;
+      color: #1e293b;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+    }
+
+    .example-box strong {
+      color: #475569;
+    }
+
+    /* Result Screen & Google Sheets Form */
+    .result-screen {
+      text-align: center;
+    }
+
+    .result-screen h2 {
+      font-size: clamp(1.8rem, 4vw, 2.35rem);
+      font-weight: 900;
+      color: #0f172a;
+      margin-bottom: 8px;
+    }
+
+    .result-sub {
+      font-size: 1.12rem;
+      color: var(--text-sub);
+      margin-bottom: 24px;
+    }
+
+    .score-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 26px;
+    }
+
+    .score-box {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 20px;
+    }
+
+    .score-box.highlight {
+      background: var(--primary-soft);
+      border-color: #a5b4fc;
+    }
+
+    .score-label {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .score-value {
+      font-size: clamp(2.1rem, 4.5vw, 2.85rem);
+      font-weight: 900;
+      color: #1e1b4b;
+    }
+
+    .submit-card {
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 20px;
+      padding: 22px 24px;
+      margin-bottom: 22px;
+      text-align: left;
+    }
+
+    .submit-card label {
+      display: block;
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 10px;
+    }
+
+    .submit-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .name-input {
+      flex: 1 1 260px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      padding: 14px 18px;
+      border: 2.5px solid #cbd5e1;
+      border-radius: 14px;
+      outline: none;
+      color: #0f172a;
+      background: #ffffff;
+    }
+
+    .name-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.14);
+    }
+
+    .btn-submit {
+      background: #16a34a;
+      color: #ffffff;
+      box-shadow: 0 8px 18px -6px rgba(22, 163, 74, 0.5);
+    }
+
+    .btn-submit:hover {
+      background: #15803d;
+    }
+
+    .btn-submit:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .submit-msg {
+      margin-top: 12px;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .submit-msg.success {
+      color: #15803d;
+    }
+
+    .submit-msg.error {
+      color: #b91c1c;
+    }
+
+    @media (max-width: 600px) {
+      .card {
+        padding: 22px 16px;
+      }
+      .btn-check, .btn-submit {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="top-bar">
+      <div class="brand-title">📘 Revision-vocab 10</div>
+      <div class="top-pills">
+        <div id="progressPill" class="status-pill">Sẵn sàng • 22 câu</div>
+        <div id="scorePill" class="status-pill score-pill">Điểm: 0 / 22</div>
+      </div>
+    </div>
+
+    <div class="progress-track">
+      <div id="progressFill" class="progress-fill"></div>
+    </div>
+
+    <!-- START SCREEN -->
+    <section id="startScreen" class="card start-screen">
+      <div class="badge-hero">Interactive Classroom Vocabulary Game</div>
+      <h1>Revision-vocab 10</h1>
+      <p class="start-desc">
+        Luyện tập trọn bộ <strong>22 từ vựng, collocation, phrasal verb và idiom</strong> chủ đề Sức khỏe &amp; Lối sống với giao diện thẻ bài pastel rõ nét.
+      </p>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <strong>🔀 Xáo trộn ngẫu nhiên</strong>
+          <span>Thứ tự câu hỏi được đảo ngẫu nhiên mỗi khi bắt đầu lượt chơi mới.</span>
+        </div>
+        <div class="info-box">
+          <strong>💡 Gợi ý trực quan</strong>
+          <span>Hiển thị rõ số lượng từ và chữ cái bắt đầu của từ cần điền.</span>
+        </div>
+        <div class="info-box">
+          <strong>⌨️ Phím Enter siêu nhanh</strong>
+          <span>Enter lần 1 để Kiểm tra, Enter lần 2 để chuyển sang câu tiếp theo.</span>
+        </div>
+      </div>
+
+      <button id="startBtn" class="btn btn-primary" type="button">
+        🚀 Bắt đầu làm bài (Enter)
+      </button>
+    </section>
+
+    <!-- QUESTION SCREEN -->
+    <section id="quizScreen" class="card hidden">
+      <div class="meta-row">
+        <span id="posTag" class="tag tag-pos">Collocation</span>
+        <span id="hintTag" class="tag tag-hint">💡 1 từ bắt đầu bằng "s"</span>
+      </div>
+
+      <div class="meaning-box">
+        <div class="meaning-label">Nghĩa tiếng Việt &amp; Định nghĩa</div>
+        <div id="meaningVi" class="meaning-vi"></div>
+        <div class="meaning-en">English meaning: <span id="meaningEn"></span></div>
+      </div>
+
+      <div id="phrasePrompt" class="phrase-prompt"></div>
+
+      <div class="input-group">
+        <input
+          id="answerInput"
+          class="answer-input"
+          type="text"
+          placeholder="Nhập đáp án của bạn..."
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+        />
+        <button id="checkBtn" class="btn btn-primary btn-check" type="button">
+          Kiểm tra
+        </button>
+      </div>
+
+      <div id="enterTip" class="enter-tip">Nhấn <strong>Enter</strong> để kiểm tra đáp án</div>
+
+      <!-- INLINE FEEDBACK PANEL -->
+      <div id="feedbackPanel" class="feedback-panel hidden">
+        <div class="feedback-header">
+          <div id="feedbackStatus" class="feedback-status"></div>
+          <button id="audioBtn" class="btn btn-audio" type="button">
+            🔊 Nghe phát âm
+          </button>
+        </div>
+
+        <div class="answer-display">
+          <div id="correctWordDisplay" class="correct-word"></div>
+          <div id="ipaDisplay" class="ipa-text"></div>
+        </div>
+
+        <div class="example-box">
+          <strong>Ví dụ minh họa:</strong> <span id="exampleDisplay"></span>
+        </div>
+
+        <button id="nextBtn" class="btn btn-next" type="button">
+          Câu tiếp theo (Enter) →
+        </button>
+      </div>
+    </section>
+
+    <!-- RESULT SCREEN -->
+    <section id="resultScreen" class="card result-screen hidden">
+      <div class="badge-hero">🎉 Hoàn thành bài ôn tập!</div>
+      <h2>Kết quả Revision-vocab 10</h2>
+      <p class="result-sub">Nhập họ tên của bạn bên dưới để gửi điểm trực tiếp lên bảng điểm của giáo viên.</p>
+
+      <div class="score-cards">
+        <div class="score-box highlight">
+          <div class="score-label">Số câu trả lời đúng</div>
+          <div id="rawScoreDisplay" class="score-value">0 / 22</div>
+        </div>
+        <div class="score-box">
+          <div class="score-label">Điểm quy đổi (Thang 10)</div>
+          <div id="tenScoreDisplay" class="score-value">0.0 / 10</div>
+        </div>
+      </div>
+
+      <form id="scoreForm" class="submit-card">
+        <label for="studentNameInput">Tên học sinh:</label>
+        <div class="submit-row">
+          <input
+            id="studentNameInput"
+            name="Tên học sinh"
+            class="name-input"
+            type="text"
+            placeholder="Nhập họ và tên học sinh..."
+            required
+          />
+          <button id="submitScoreBtn" class="btn btn-submit" type="submit">
+            📤 Nộp điểm
+          </button>
+        </div>
+
+        <input type="hidden" id="hiddenLessonName" name="Tên Bài" value="Revision-vocab 10" />
+        <input type="hidden" id="hiddenScore" name="Điểm số" value="0" />
+        <input type="hidden" id="hiddenTotal" name="Tổng câu" value="22" />
+
+        <div id="submitStatusMsg" class="submit-msg"></div>
+      </form>
+
+      <button id="restartBtn" class="btn btn-primary" type="button">
+        🔄 Làm lại bài (Xáo trộn mới)
+      </button>
+    </section>
+  </div>
+
+  <script>
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyrxj61ncz70W6Jn2-BHLkr6jEDb6bJjRthGdOfIk4oQEeGyEy7MgeG9osBdEUuExSh/exec";
+    const LESSON_TITLE = "Revision-vocab 10";
+
+    const VOCAB_DATA = [
+      // ==================== IMAGE 1 (16 items) ====================
+      {
+        full: "sore throat",
+        answer: "sore",
+        template: "___ throat",
+        pos: "Collocation",
+        ipa: "/sɔː θrəʊt/",
+        meaningVi: "Đau họng / rát họng",
+        meaningEn: "pain in the space inside the neck",
+        example: "I can't sing today because I have a sore throat."
+      },
+      {
+        full: "high temperature",
+        answer: "temperature",
+        template: "high ___",
+        pos: "Collocation",
+        ipa: "/haɪ ˈtemprətʃə(r)/",
+        meaningVi: "Sốt cao",
+        meaningEn: "a body temperature higher than normal; fever",
+        example: "The child has a high temperature and needs to rest."
+      },
+      {
+        full: "runny nose",
+        answer: "runny",
+        template: "___ nose",
+        pos: "Collocation",
+        ipa: "/ˈrʌni nəʊz/",
+        meaningVi: "Sổ mũi",
+        meaningEn: "liquid coming out of your nose because of a cold",
+        example: "A runny nose is a common symptom of a cold."
+      },
+      {
+        full: "plaster",
+        answer: "plaster",
+        pos: "Noun",
+        ipa: "/ˈplɑːstə(r)/",
+        meaningVi: "Băng cá nhân",
+        meaningEn: "a small piece of sticky tape put over a cut",
+        example: "You should put a plaster on that small cut on your finger."
+      },
+      {
+        full: "ambulance",
+        answer: "ambulance",
+        pos: "Noun",
+        ipa: "/ˈæmbjələns/",
+        meaningVi: "Xe cấp cứu",
+        meaningEn: "a vehicle that takes sick people to hospital",
+        example: "An ambulance arrived quickly after the accident."
+      },
+      {
+        full: "prescription",
+        answer: "prescription",
+        pos: "Noun",
+        ipa: "/prɪˈskrɪpʃn/",
+        meaningVi: "Đơn thuốc",
+        meaningEn: "a paper from a doctor for medicine from the chemist",
+        example: "You need to take this prescription to the pharmacy."
+      },
+      {
+        full: "appointment",
+        answer: "appointment",
+        pos: "Noun",
+        ipa: "/əˈpɔɪntmənt/",
+        meaningVi: "Cuộc hẹn (khám)",
+        meaningEn: "an arrangement to see a doctor or dentist",
+        example: "Why don't you phone the dentist for an appointment?"
+      },
+      {
+        full: "catch a cold",
+        answer: "catch",
+        template: "___ a cold",
+        pos: "Collocation",
+        ipa: "/kætʃ ə kəʊld/",
+        meaningVi: "Bị cảm lạnh",
+        meaningEn: "to become ill with a cold",
+        example: "I usually catch a cold at least once during the winter."
+      },
+      {
+        full: "sprain",
+        answer: "sprain",
+        pos: "Verb / Noun",
+        ipa: "/spreɪn/",
+        meaningVi: "Trật khớp / Bong gân",
+        meaningEn: "to damage a joint by twisting it violently",
+        example: "He sprained his ankle while playing basketball."
+      },
+      {
+        full: "put on weight",
+        answer: "put on",
+        template: "___ weight",
+        pos: "Phrasal verb",
+        ipa: "/pʊt ɒn weɪt/",
+        meaningVi: "Tăng cân",
+        meaningEn: "to become fatter or heavier",
+        example: "I've put on a lot of weight recently because I stopped exercising."
+      },
+      {
+        full: "inactive",
+        answer: "inactive",
+        pos: "Adjective",
+        ipa: "/ɪnˈæktɪv/",
+        meaningVi: "Thụ động / Không vận động",
+        meaningEn: "doing little or no physical exercise",
+        example: "Watching TV for too long means being inactive."
+      },
+      {
+        full: "get fit",
+        answer: "get fit",
+        pos: "Collocation",
+        ipa: "/get fɪt/",
+        meaningVi: "Tập luyện cho thon gọn/khỏe mạnh",
+        meaningEn: "to become healthy and strong through exercise",
+        example: "Joining a gym is a good way to get fit in your free time."
+      },
+      {
+        full: "balanced meal",
+        answer: "balanced",
+        template: "___ meal",
+        pos: "Collocation",
+        ipa: "/ˈbælənst miːl/",
+        meaningVi: "Bữa ăn cân bằng dinh dưỡng",
+        meaningEn: "a meal containing healthy proportions of food",
+        example: "Having three balanced meals each day provides energy for the whole day."
+      },
+      {
+        full: "sensible snacks",
+        answer: "sensible",
+        template: "___ snacks",
+        pos: "Collocation",
+        ipa: "/ˈsensəbl snæks/",
+        meaningVi: "Đồ ăn vặt lành mạnh",
+        meaningEn: "light healthy food eaten between meals",
+        example: "Fruit and nuts are sensible snacks to choose when you feel hungry."
+      },
+      {
+        full: "fill (someone) up",
+        answer: "up",
+        template: "fill (someone) ___",
+        pos: "Phrasal verb",
+        ipa: "/fɪl ʌp/",
+        meaningVi: "Làm cho ai thấy no",
+        meaningEn: "to make someone feel full after eating",
+        example: "Cereal bars and fruit can fill you up between meals."
+      },
+      {
+        full: "under the weather",
+        answer: "under the weather",
+        pos: "Idiom",
+        ipa: "/ˈʌndə ðə ˈweðə(r)/",
+        meaningVi: "Cảm thấy mệt mỏi / Uể oải",
+        meaningEn: "feeling slightly ill or unwell",
+        example: "I'm feeling a bit under the weather today, so I'll stay in bed."
+      },
+
+      // ==================== IMAGE 2 (6 items) ====================
+      {
+        full: "work out",
+        answer: "out",
+        template: "work ___",
+        pos: "Phrasal verb",
+        ipa: "/wɜːk aʊt/",
+        meaningVi: "Tập thể dục / Tập gym",
+        meaningEn: "to do physical exercise to get fit",
+        example: "She works out at the local gym three times a week."
+      },
+      {
+        full: "keep in shape",
+        answer: "shape",
+        template: "keep in ___",
+        pos: "Idiom / Collocation",
+        ipa: "/kiːp ɪn ʃeɪp/",
+        meaningVi: "Giữ vóc dáng cân đối",
+        meaningEn: "to keep your body fit and healthy",
+        example: "Swimming regularly is a great way to keep in shape."
+      },
+      {
+        full: "suffer from",
+        answer: "from",
+        template: "suffer ___",
+        pos: "Phrasal verb",
+        ipa: "/ˈsʌfə(r) frəm/",
+        meaningVi: "Chịu đựng / Bị (bệnh)",
+        meaningEn: "to experience physical pain or an illness",
+        example: "Many office workers suffer from backache and eye strain."
+      },
+      {
+        full: "in pain",
+        answer: "in",
+        template: "___ pain",
+        pos: "Prepositional phrase",
+        ipa: "/ɪn peɪn/",
+        meaningVi: "Đang bị đau",
+        meaningEn: "experiencing physical suffering",
+        example: "The patient was in pain before receiving the treatment."
+      },
+      {
+        full: "recovery",
+        answer: "recovery",
+        pos: "Noun",
+        ipa: "/rɪˈkʌvəri/",
+        meaningVi: "Sự hồi phục",
+        meaningEn: "the process of getting well after an illness",
+        example: "We wish you a very speedy recovery after your surgery."
+      },
+      {
+        full: "take a break",
+        answer: "take",
+        template: "___ a break",
+        pos: "Collocation",
+        ipa: "/teɪk ə breɪk/",
+        meaningVi: "Nghỉ ngơi ngắn",
+        meaningEn: "to stop working for a short time to rest",
+        example: "You look tired; you should take a break from studying."
+      }
+    ];
+
+    // Game State
+    let state = "start"; // start | question | feedback | result
+    let quizQueue = [];
+    let currentIndex = 0;
+    let score = 0;
+    let currentItem = null;
+    let audioCtx = null;
+
+    // DOM Elements
+    const startScreen = document.getElementById("startScreen");
+    const quizScreen = document.getElementById("quizScreen");
+    const resultScreen = document.getElementById("resultScreen");
+
+    const progressPill = document.getElementById("progressPill");
+    const scorePill = document.getElementById("scorePill");
+    const progressFill = document.getElementById("progressFill");
+
+    const posTag = document.getElementById("posTag");
+    const hintTag = document.getElementById("hintTag");
+    const meaningVi = document.getElementById("meaningVi");
+    const meaningEn = document.getElementById("meaningEn");
+    const phrasePrompt = document.getElementById("phrasePrompt");
+
+    const answerInput = document.getElementById("answerInput");
+    const checkBtn = document.getElementById("checkBtn");
+    const enterTip = document.getElementById("enterTip");
+
+    const feedbackPanel = document.getElementById("feedbackPanel");
+    const feedbackStatus = document.getElementById("feedbackStatus");
+    const correctWordDisplay = document.getElementById("correctWordDisplay");
+    const ipaDisplay = document.getElementById("ipaDisplay");
+    const exampleDisplay = document.getElementById("exampleDisplay");
+    const audioBtn = document.getElementById("audioBtn");
+    const nextBtn = document.getElementById("nextBtn");
+
+    const startBtn = document.getElementById("startBtn");
+    const restartBtn = document.getElementById("restartBtn");
+
+    const rawScoreDisplay = document.getElementById("rawScoreDisplay");
+    const tenScoreDisplay = document.getElementById("tenScoreDisplay");
+    const scoreForm = document.getElementById("scoreForm");
+    const studentNameInput = document.getElementById("studentNameInput");
+    const submitScoreBtn = document.getElementById("submitScoreBtn");
+    const submitStatusMsg = document.getElementById("submitStatusMsg");
+    const hiddenLessonName = document.getElementById("hiddenLessonName");
+    const hiddenScore = document.getElementById("hiddenScore");
+    const hiddenTotal = document.getElementById("hiddenTotal");
+
+    // Fisher-Yates Shuffle
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // Build Hint String (word count + starting letter(s))
+    function buildHint(answerText) {
+      const words = answerText.trim().split(/\s+/);
+      if (words.length === 1) {
+        return `1 từ bắt đầu bằng "${words[0][0].toLowerCase()}"`;
+      }
+      const initials = words.map(w => `${w[0].toLowerCase()}...`).join(" ");
+      return `${words.length} từ bắt đầu bằng "${initials}"`;
+    }
+
+    // Build blank visual cue
+    function buildBlankCue(answerText) {
+      const words = answerText.trim().split(/\s+/);
+      if (words.length === 1) {
+        return `${words[0][0]}______`;
+      }
+      return words.map(w => `${w[0]}____`).join(" ");
+    }
+
+    function normalize(str) {
+      return str.trim().toLowerCase().replace(/\s+/g, " ");
+    }
+
+    // Web Audio API Sound Effects
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioCtx = new AudioContextClass();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function playSound(type) {
+      try {
+        initAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+
+        if (type === "correct") {
+          const notes = [523.25, 659.25, 783.99];
+          notes.forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(freq, now + idx * 0.075);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.075);
+            gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.075 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.075 + 0.22);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + idx * 0.075);
+            osc.stop(now + idx * 0.075 + 0.24);
+          });
+        } else {
+          const notes = [280, 210];
+          notes.forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.11);
+            gain.gain.exponentialRampToValueAtTime(0.12, now + idx * 0.11 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.2);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + idx * 0.11);
+            osc.stop(now + idx * 0.11 + 0.22);
+          });
+        }
+      } catch (e) {}
+    }
+
+    // Fireworks Confetti on Finish
+    function launchFireworks() {
+      if (typeof confetti !== "function") return;
+      const duration = 2600;
+      const end = Date.now() + duration;
+      (function frame() {
+        confetti({
+          particleCount: 6,
+          angle: 60,
+          spread: 60,
+          origin: { x: 0, y: 0.65 },
+          colors: ["#6366f1", "#ec4899", "#10b981", "#f59e0b", "#38bdf8"]
+        });
+        confetti({
+          particleCount: 6,
+          angle: 120,
+          spread: 60,
+          origin: { x: 1, y: 0.65 },
+          colors: ["#6366f1", "#ec4899", "#10b981", "#f59e0b", "#38bdf8"]
+        });
+        if (Date.now() < end) requestAnimationFrame(frame);
+      })();
+    }
+
+    // Text-to-Speech (sth -> something, sb -> somebody)
+    function prepareSpeechText(text) {
+      return text
+        .replace(/\(someone\)/gi, "someone")
+        .replace(/[()]/g, " ")
+        .replace(/\bsb[’']s\b/gi, "somebody's")
+        .replace(/\bsth\b/gi, "something")
+        .replace(/\bsb\b/gi, "somebody")
+        .replace(/\//g, " or ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function speakVocab(text) {
+      if (!("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(prepareSpeechText(text));
+        utter.lang = "en-GB";
+        utter.rate = 0.92;
+
+        const voices = window.speechSynthesis.getVoices();
+        const enVoice =
+          voices.find(v => v.lang === "en-GB") ||
+          voices.find(v => v.lang === "en-US") ||
+          voices.find(v => v.lang && v.lang.startsWith("en"));
+        if (enVoice) utter.voice = enVoice;
+
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
+    function showSection(sectionEl) {
+      [startScreen, quizScreen, resultScreen].forEach(el => el.classList.add("hidden"));
+      sectionEl.classList.remove("hidden");
+    }
+
+    function updateHeader() {
+      const total = VOCAB_DATA.length;
+      scorePill.textContent = `Điểm: ${score} / ${total}`;
+      if (state === "result") {
+        progressPill.textContent = "🎉 Đã hoàn thành";
+        progressFill.style.width = "100%";
+      } else {
+        progressPill.textContent = `Câu ${currentIndex + 1} / ${total}`;
+        progressFill.style.width = `${(currentIndex / total) * 100}%`;
+      }
+    }
+
+    function startGame() {
+      initAudio();
+      quizQueue = shuffleArray(VOCAB_DATA);
+      currentIndex = 0;
+      score = 0;
+
+      // Reset submission form state
+      studentNameInput.value = "";
+      studentNameInput.disabled = false;
+      submitScoreBtn.disabled = false;
+      submitScoreBtn.textContent = "📤 Nộp điểm";
+      submitStatusMsg.textContent = "";
+      submitStatusMsg.className = "submit-msg";
+
+      showSection(quizScreen);
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      state = "question";
+      currentItem = quizQueue[currentIndex];
+      updateHeader();
+
+      posTag.textContent = currentItem.pos;
+      posTag.className = currentItem.pos.toLowerCase().includes("idiom")
+        ? "tag tag-idiom"
+        : "tag tag-pos";
+      hintTag.textContent = `💡 ${buildHint(currentItem.answer)}`;
+      meaningVi.textContent = currentItem.meaningVi;
+      meaningEn.textContent = currentItem.meaningEn;
+
+      const cue = buildBlankCue(currentItem.answer);
+      if (currentItem.template) {
+        phrasePrompt.innerHTML = currentItem.template.replace(
+          "___",
+          `<span class="blank-slot">${cue}</span>`
+        );
+      } else {
+        phrasePrompt.innerHTML = `<span class="blank-slot">${cue}</span>`;
+      }
+
+      answerInput.value = "";
+      answerInput.disabled = false;
+      answerInput.classList.remove("is-correct", "is-wrong");
+      checkBtn.disabled = false;
+      checkBtn.classList.remove("hidden");
+      enterTip.classList.remove("hidden");
+      feedbackPanel.classList.add("hidden");
+      feedbackPanel.classList.remove("correct", "wrong");
+
+      setTimeout(() => {
+        answerInput.focus();
+      }, 30);
+    }
+
+    function formatCorrectWordHtml(item) {
+      if (item.template) {
+        return item.template.replace("___", `<mark>${item.answer}</mark>`);
+      }
+      return `<mark>${item.full}</mark>`;
+    }
+
+    function checkAnswer() {
+      if (state !== "question") return;
+
+      const rawUserText = answerInput.value;
+      const userNorm = normalize(rawUserText);
+      const isCorrect = userNorm === normalize(currentItem.answer);
+
+      state = "feedback";
+      // Keep student's exact input intact without auto-correcting spelling
+      answerInput.disabled = true;
+      answerInput.blur();
+      checkBtn.disabled = true;
+      checkBtn.classList.add("hidden");
+      enterTip.classList.add("hidden");
+
+      if (isCorrect) {
+        score++;
+        answerInput.classList.add("is-correct");
+        feedbackPanel.classList.add("correct");
+        feedbackStatus.textContent = "✅ Chính xác! Tuyệt vời!";
+        playSound("correct");
+      } else {
+        answerInput.classList.add("is-wrong");
+        feedbackPanel.classList.add("wrong");
+        feedbackStatus.textContent = rawUserText.trim() === ""
+          ? "❌ Bạn chưa nhập đáp án! Xem đáp án chuẩn bên dưới:"
+          : "❌ Chưa chính xác! Đối chiếu lỗi chính tả với đáp án chuẩn:";
+        playSound("wrong");
+      }
+
+      updateHeader();
+      correctWordDisplay.innerHTML = formatCorrectWordHtml(currentItem);
+      ipaDisplay.textContent = currentItem.ipa;
+      exampleDisplay.textContent = currentItem.example;
+      feedbackPanel.classList.remove("hidden");
+
+      nextBtn.textContent = currentIndex === VOCAB_DATA.length - 1
+        ? "Xem kết quả & Nộp điểm (Enter) →"
+        : "Câu tiếp theo (Enter) →";
+
+      // Auto-pronounce the vocabulary item
+      speakVocab(currentItem.full);
+    }
+
+    function nextStep() {
+      if (state !== "feedback") return;
+
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+
+      currentIndex++;
+      if (currentIndex < VOCAB_DATA.length) {
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    function showResults() {
+      state = "result";
+      updateHeader();
+
+      const total = VOCAB_DATA.length;
+      const tenScale = ((score / total) * 10).toFixed(1);
+
+      rawScoreDisplay.textContent = `${score} / ${total}`;
+      tenScoreDisplay.textContent = `${tenScale} / 10`;
+
+      // Populate hidden inputs for Google Sheets submission
+      hiddenLessonName.value = LESSON_TITLE;
+      hiddenScore.value = score;
+      hiddenTotal.value = total;
+
+      showSection(resultScreen);
+      launchFireworks();
+      setTimeout(() => {
+        studentNameInput.focus();
+      }, 100);
+    }
+
+    // Submit Score to Google Sheets via URL-encoded POST
+    scoreForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const studentName = studentNameInput.value.trim();
+      if (!studentName) {
+        submitStatusMsg.textContent = "⚠️ Vui lòng nhập Tên học sinh trước khi nộp điểm.";
+        submitStatusMsg.className = "submit-msg error";
+        studentNameInput.focus();
+        return;
+      }
+
+      submitScoreBtn.disabled = true;
+      submitScoreBtn.textContent = "⏳ Đang gửi điểm...";
+      submitStatusMsg.textContent = "";
+
+      const params = new URLSearchParams();
+      params.append("Tên học sinh", studentName);
+      params.append("Tên Bài", hiddenLessonName.value);
+      params.append("Điểm số", hiddenScore.value);
+      params.append("Tổng câu", hiddenTotal.value);
+
+      try {
+        await fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8"
+          },
+          body: params.toString()
+        });
+
+        submitStatusMsg.textContent = `✅ Đã gửi điểm thành công cho học sinh "${studentName}"!`;
+        submitStatusMsg.className = "submit-msg success";
+        submitScoreBtn.textContent = "✔️ Đã nộp điểm";
+        studentNameInput.disabled = true;
+      } catch (err) {
+        submitStatusMsg.textContent = "❌ Có lỗi kết nối khi gửi điểm. Vui lòng thử lại!";
+        submitStatusMsg.className = "submit-msg error";
+        submitScoreBtn.disabled = false;
+        submitScoreBtn.textContent = "📤 Nộp điểm";
+      }
+    });
+
+    // Button Listeners
+    startBtn.addEventListener("click", startGame);
+    checkBtn.addEventListener("click", checkAnswer);
+    nextBtn.addEventListener("click", nextStep);
+    restartBtn.addEventListener("click", startGame);
+    audioBtn.addEventListener("click", () => {
+      if (currentItem) speakVocab(currentItem.full);
+    });
+
+    // Global Enter Key Handler
+    window.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" || e.repeat) return;
+
+      // Allow normal form submission when typing student name on result screen
+      if (state === "result") return;
+
+      e.preventDefault();
+
+      if (state === "start") {
+        startGame();
+      } else if (state === "question") {
+        checkAnswer();
+      } else if (state === "feedback") {
+        nextStep();
+      }
+    });
+
+    // Preload speech voices
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.onvoiceschanged = () => {
+        window.speechSynthesis.getVoices();
+      };
+    }
+  </script>
+</body>
+</html>
