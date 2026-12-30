@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>revision vocab 12</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #FDFBF7 0%, #F2EEFA 48%, #EBF7F4 100%);
+      color: #231D36;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .bg-orb {
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(95px);
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.55;
+    }
+    .word-blank {
+      display: inline-block;
+      min-width: 115px;
+      border-bottom: 3.5px solid #4C1D95;
+      margin: 0 5px;
+      line-height: 1.05;
+      vertical-align: baseline;
+      text-align: left;
+      padding: 0 4px;
+      color: #4C1D95;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+    }
+    .speak-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    .speak-btn:hover { transform: scale(1.05); }
+    .speak-btn:active { transform: scale(0.96); }
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(14px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-pop-in { animation: popIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(4px); }
+    }
+    .animate-shake { animation: gentleShake 0.38s ease-in-out; }
+  </style>
+</head>
+<body class="antialiased selection:bg-purple-200 selection:text-purple-950">
+
+  <div class="bg-orb w-80 h-80 bg-purple-200 -top-20 -left-20"></div>
+  <div class="bg-orb w-96 h-96 bg-teal-100 top-1/3 -right-24"></div>
+  <div class="bg-orb w-80 h-80 bg-amber-100 -bottom-24 left-1/4"></div>
+
+  <div class="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col min-h-screen">
+
+    <!-- HEADER -->
+    <header class="bg-white/95 backdrop-blur-md border border-purple-100 rounded-3xl p-4 sm:p-5 shadow-[0_10px_35px_-12px_rgba(91,75,122,0.14)] mb-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-100 to-teal-100 border border-purple-200 flex items-center justify-center text-2xl shadow-sm">
+            🌿
+          </div>
+          <div>
+            <h1 class="font-serif text-xl sm:text-2xl font-bold text-[#33274D] tracking-tight">
+              revision vocab 12
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-600 font-semibold">
+              Ôn tập từ vựng tương tác · 28 từ &amp; cụm từ
+            </p>
+          </div>
+        </div>
+
+        <button
+          id="sound-toggle-btn"
+          type="button"
+          onclick="toggleSound()"
+          class="p-2.5 rounded-2xl bg-slate-50 hover:bg-purple-50 border border-slate-200 text-slate-700 hover:text-purple-700 transition-all active:scale-95"
+          title="Bật / Tắt âm thanh"
+          aria-label="Bật hoặc tắt âm thanh"
+        >
+          <svg id="icon-sound-on" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"></path>
+          </svg>
+          <svg id="icon-sound-off" class="w-5 h-5 hidden text-rose-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M23 9l-6 6M17 9l6 6"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="flex-1 flex flex-col justify-center">
+
+      <!-- VIEW 1: START SCREEN -->
+      <section id="view-start" class="animate-pop-in bg-white/95 backdrop-blur-md border border-purple-100 rounded-3xl p-8 sm:p-12 text-center shadow-[0_20px_60px_-15px_rgba(91,75,122,0.14)]">
+        <div class="w-20 h-20 mx-auto mb-5 rounded-3xl bg-gradient-to-br from-purple-100 to-teal-100 border border-purple-200 flex items-center justify-center text-4xl shadow-sm">
+          ✨
+        </div>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-[#33274D] mb-3">
+          revision vocab 12
+        </h2>
+        <p class="text-slate-600 text-base sm:text-lg max-w-xl mx-auto mb-8 font-medium leading-relaxed">
+          Ôn tập 28 từ vựng, cụm động từ (phrasal verbs) và cụm giới từ. Từ đơn lẻ có <strong>chữ cái đầu gợi ý</strong>; cụm chứa giới từ kiểm tra <strong>giới từ</strong> (không hiện chữ cái đầu).
+        </p>
+        <div class="flex flex-wrap items-center justify-center gap-3 text-sm font-bold text-purple-900 mb-8">
+          <span class="px-4 py-2 rounded-2xl bg-purple-50 border border-purple-200">📚 28 câu hỏi</span>
+          <span class="px-4 py-2 rounded-2xl bg-teal-50 border border-teal-200">🔊 Tự động phát âm</span>
+          <span class="px-4 py-2 rounded-2xl bg-amber-50 border border-amber-200">⌨️ Hỗ trợ phím Enter</span>
+        </div>
+        <button
+          type="button"
+          onclick="startGame()"
+          class="px-10 py-4 rounded-2xl font-extrabold text-lg text-white bg-gradient-to-r from-[#6D5B97] to-[#5B4B7A] hover:from-[#5D4C86] hover:to-[#4B3D68] shadow-lg shadow-purple-200 transition-all active:scale-95"
+        >
+          Bắt đầu làm bài →
+        </button>
+      </section>
+
+      <!-- VIEW 2: QUIZ CARD -->
+      <section id="view-quiz" class="hidden animate-pop-in">
+        <div id="quiz-card" class="bg-white/95 backdrop-blur-md border border-purple-100 rounded-3xl p-5 sm:p-8 shadow-[0_20px_60px_-15px_rgba(91,75,122,0.14)]">
+
+          <!-- Top Status -->
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="type-badge" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold bg-purple-100 text-purple-900 border border-purple-200">
+                adj
+              </span>
+              <span id="counter-badge" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold bg-teal-50 text-teal-900 border border-teal-200">
+                Câu 1 / 28
+              </span>
+            </div>
+            <div class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold bg-emerald-50 text-emerald-900 border border-emerald-200">
+              Điểm: <span id="score-badge">0</span>
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="w-full h-3 bg-purple-100/80 rounded-full overflow-hidden mb-6">
+            <div id="progress-bar" class="h-full rounded-full bg-gradient-to-r from-purple-500 via-indigo-500 to-teal-500 transition-all duration-300" style="width: 0%"></div>
+          </div>
+
+          <!-- Question Box -->
+          <div class="bg-gradient-to-br from-[#FAF8FD] to-[#F2FAF8] border border-purple-100 rounded-2xl p-5 sm:p-7 mb-5">
+            <div class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-purple-700 mb-2">
+              Điền từ còn thiếu dựa vào nghĩa tiếng Việt:
+            </div>
+            <div id="q-meaning" class="text-2xl sm:text-3xl font-extrabold text-[#33274D] mb-4"></div>
+            <div id="q-prompt" class="text-2xl sm:text-3xl font-bold text-[#1E182E] tracking-wide leading-relaxed"></div>
+          </div>
+
+          <!-- Input Area -->
+          <div class="mb-4">
+            <div class="flex flex-col sm:flex-row gap-3">
+              <input
+                id="answer-input"
+                type="text"
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="off"
+                spellcheck="false"
+                placeholder="Gõ từ cần điền tại đây..."
+                class="flex-1 text-xl sm:text-2xl font-bold px-5 py-4 rounded-2xl border-2 border-purple-200 bg-[#FAF8FD] text-[#1E182E] placeholder:text-slate-400 focus:outline-none focus:border-purple-500 focus:bg-white transition-all"
+              />
+              <button
+                id="check-btn"
+                type="button"
+                onclick="checkAnswer()"
+                class="px-7 py-4 rounded-2xl font-extrabold text-base sm:text-lg text-white bg-gradient-to-r from-[#6D5B97] to-[#5B4B7A] hover:from-[#5D4C86] hover:to-[#4B3D68] shadow-md shadow-purple-200 transition-all active:scale-95 shrink-0"
+              >
+                Kiểm tra (Enter)
+              </button>
+            </div>
+          </div>
+
+          <!-- INLINE FEEDBACK PANEL -->
+          <div id="feedback-panel" class="hidden mt-5 pt-5 border-t-2 border-purple-100">
+            <div id="feedback-banner" class="rounded-2xl p-5 border-2 mb-4">
+              <div id="feedback-status" class="text-xl font-extrabold mb-3"></div>
+              <div class="flex flex-wrap items-center gap-3 mb-2">
+                <span id="fb-word" class="text-2xl font-extrabold text-[#1E182E]"></span>
+                <span id="fb-ipa" class="text-base sm:text-lg font-semibold text-purple-800 bg-purple-100 px-3 py-0.5 rounded-xl"></span>
+                <button
+                  id="fb-speak-btn"
+                  type="button"
+                  onclick="speakCurrent()"
+                  class="speak-btn px-3.5 py-1.5 rounded-xl bg-teal-100 hover:bg-teal-200 border border-teal-300 text-teal-900 text-sm font-extrabold"
+                  title="Nghe phát âm"
+                >
+                  🔊 Nghe
+                </button>
+              </div>
+              <div class="pt-3 mt-2 border-t border-slate-200/80 text-base sm:text-lg text-slate-800 leading-relaxed">
+                <span class="font-extrabold text-teal-800">Ví dụ: </span>
+                <span id="fb-example" class="italic"></span>
+              </div>
+            </div>
+
+            <button
+              id="next-btn"
+              type="button"
+              onclick="nextQuestion()"
+              class="w-full py-4 px-6 rounded-2xl font-extrabold text-lg text-white bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 shadow-md shadow-emerald-200 transition-all active:scale-[0.99]"
+            >
+              <span id="next-btn-label">Câu tiếp theo (Enter) →</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: SUMMARY & GOOGLE SHEETS SUBMISSION -->
+      <section id="view-summary" class="hidden animate-pop-in">
+        <div class="bg-white/95 backdrop-blur-md border border-purple-100 rounded-3xl p-6 sm:p-10 text-center shadow-[0_20px_60px_-15px_rgba(91,75,122,0.14)]">
+          <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-purple-100 to-teal-100 flex items-center justify-center text-3xl shadow-sm">
+            🎉
+          </div>
+          <h2 class="font-serif text-2xl sm:text-3xl font-bold text-[#33274D] mb-2">
+            Chúc mừng bạn đã hoàn thành!
+          </h2>
+          <p class="text-slate-600 font-semibold mb-6">Bài ôn tập: revision vocab 12</p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-2xl mx-auto mb-8">
+            <div class="rounded-2xl bg-purple-50 border border-purple-200 p-4">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-purple-700 mb-1">Số câu đúng</div>
+              <div id="sum-raw" class="text-3xl font-extrabold text-[#33274D]">0/28</div>
+            </div>
+            <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-4">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-800 mb-1">Điểm hệ 10</div>
+              <div id="sum-scale10" class="text-3xl font-extrabold text-emerald-700">0.0</div>
+            </div>
+            <div class="rounded-2xl bg-amber-50 border border-amber-200 p-4">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-amber-800 mb-1">Tỷ lệ chính xác</div>
+              <div id="sum-percent" class="text-3xl font-extrabold text-amber-700">0%</div>
+            </div>
+          </div>
+
+          <!-- GOOGLE SHEETS SUBMISSION FORM (EXACTLY 1 VISIBLE INPUT) -->
+          <form id="submit-score-form" onsubmit="submitScore(event)" class="max-w-md mx-auto bg-gradient-to-br from-[#FAF8FD] to-[#F2FAF8] border border-purple-200 rounded-2xl p-5 sm:p-6 mb-6 text-left">
+            <label for="student-name" class="block text-sm font-extrabold text-[#33274D] mb-2">
+              Tên học sinh:
+            </label>
+            <input
+              id="student-name"
+              name="Tên học sinh"
+              type="text"
+              required
+              placeholder="Nhập họ và tên của bạn..."
+              class="w-full px-4 py-3.5 rounded-2xl border-2 border-purple-200 bg-white text-[#1E182E] font-bold text-base focus:outline-none focus:border-purple-500 mb-4"
+            />
+            <input type="hidden" name="Tên Bài" value="revision vocab 12" />
+            <input id="hidden-score" type="hidden" name="Điểm số" value="0" />
+            <input id="hidden-total" type="hidden" name="Tổng câu" value="28" />
+
+            <button
+              id="submit-btn"
+              type="submit"
+              class="w-full py-3.5 px-6 rounded-2xl font-extrabold text-base text-white bg-gradient-to-r from-[#6D5B97] to-[#5B4B7A] hover:from-[#5D4C86] hover:to-[#4B3D68] shadow-md shadow-purple-200 transition-all active:scale-95"
+            >
+              📤 Nộp điểm
+            </button>
+            <div id="submit-status" class="hidden mt-3 text-sm font-bold text-center"></div>
+          </form>
+
+          <button
+            type="button"
+            onclick="startGame()"
+            class="px-7 py-3.5 rounded-2xl font-extrabold text-base text-[#33274D] bg-purple-50 hover:bg-purple-100 border border-purple-200 transition-all active:scale-95"
+          >
+            🔄 Chơi lại (Xáo trộn ngẫu nhiên)
+          </button>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="text-center text-xs sm:text-sm text-slate-500 mt-6 pb-2 font-medium">
+      Nhấn <strong>Enter</strong> để kiểm tra và nhấn <strong>Enter</strong> lần nữa để sang câu tiếp theo.
+    </footer>
+  </div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyrxj61ncz70W6Jn2-BHLkr6jEDb6bJjRthGdOfIk4oQEeGyEy7MgeG9osBdEUuExSh/exec";
+
+    const VOCAB_LIST = [
+      // Single words (with starting letter)
+      {
+        type: "adj",
+        meaning: "nhân tạo",
+        promptHtml: '<span class="word-blank">a</span> <span class="text-base sm:text-lg font-bold text-purple-700">(cần điền 1 từ)</span>',
+        answers: ["artificial"],
+        displayWord: "artificial",
+        speakWord: "artificial",
+        ipa: "/ˌɑːtɪˈfɪʃəl/",
+        example: "Artificial intelligence is changing the way people work."
+      },
+      {
+        type: "adj",
+        meaning: "phức tạp",
+        promptHtml: '<span class="word-blank">c</span> <span class="text-base sm:text-lg font-bold text-purple-700">(cần điền 1 từ)</span>',
+        answers: ["complicated"],
+        displayWord: "complicated",
+        speakWord: "complicated",
+        ipa: "/ˈkɒmplɪkeɪtɪd/",
+        example: "Modern computers contain complicated systems."
+      },
+      {
+        type: "v",
+        meaning: "ước tính",
+        promptHtml: '<span class="word-blank">e</span> <span class="text-base sm:text-lg font-bold text-purple-700">(cần điền 1 từ)</span>',
+        answers: ["estimate"],
+        displayWord: "estimate",
+        speakWord: "estimate",
+        ipa: "/ˈestɪmeɪt/",
+        example: "Experts estimate that millions of people use AI every day."
+      },
+      {
+        type: "n",
+        meaning: "thiết bị công nghệ nhỏ",
+        promptHtml: '<span class="word-blank">g</span> <span class="text-base sm:text-lg font-bold text-purple-700">(cần điền 1 từ)</span>',
+        answers: ["gadget"],
+        displayWord: "gadget",
+        speakWord: "gadget",
+        ipa: "/ˈɡædʒɪt/",
+        example: "Smartphones are among the most useful gadgets today."
+      },
+      {
+        type: "v",
+        meaning: "vận hành, hoạt động",
+        promptHtml: '<span class="word-blank">o</span> <span class="text-base sm:text-lg font-bold text-purple-700">(cần điền 1 từ)</span>',
+        answers: ["operate"],
+        displayWord: "operate",
+        speakWord: "operate",
+        ipa: "/ˈɒpəreɪt/",
+        example: "This machine is easy to operate."
+      },
+      {
+        type: "adj",
+        meaning: "đột ngột, bất ngờ",
+        promptHtml: '<span class="word-blank">s</span> <span class="text-base sm:text-lg font-bold text-purple-700">(cần điền 1 từ)</span>',
+        answers: ["sudden"],
+        displayWord: "sudden",
+        speakWord: "sudden",
+        ipa: "/ˈsʌdən/",
+        example: "A sudden power failure caused the computer to stop working."
+      },
+      {
+        type: "adj",
+        meaning: "độc đáo, duy nhất",
+        promptHtml: '<span class="word-blank">u</span> <span class="text-base sm:text-lg font-bold text-purple-700">(cần điền 1 từ)</span>',
+        answers: ["unique"],
+        displayWord: "unique",
+        speakWord: "unique",
+        ipa: "/juˈniːk/",
+        example: "The invention has a unique design."
+      },
+
+      // Phrasal verbs (check preposition, NO starting letter)
+      {
+        type: "phrasal verb",
+        meaning: "hỏng (máy móc)",
+        promptHtml: 'break <span class="word-blank"></span> <span class="text-base sm:text-lg font-bold text-purple-700">(cần điền 1 từ)</span>',
+        answers: ["down"],
+        displayWord: "break down",
+        speakWord: "break down",
+        ipa: "/ˌbreɪk ˈdaʊn/",
+        example: "My computer broke down while I was working."
+      },
+      {
+        type: "phrasal verb",
+        meaning: "tình cờ bắt gặp",
+        promptHtml: 'come <span class="word-blank"></span> <span class="text-base sm:text-lg font-bold text-purple-700">(cần điền 1 từ)</span>',
+        answers: ["across"],
+        displayWord: "come across",
+        speakWord: "come across",
+        ipa: "/ˌkʌm əˈkrɒs/",
+        example: "I came across an interesting article about AI."
+      },
+      {
+        type: "phrasal verb",
+        meaning: "tìm ra, khám phá thông tin",
+        promptHtml: 'find <span class="word-blank"></span> <span class="text-base sm:text-lg font-bold text-purple-700">(cần điền 1 từ)</span>',
+        answers: ["out"],
+        displayWord: "find out",
+        speakWord: "find out",
+        ipa: "/ˌfaɪnd ˈaʊt/",
+        example: "Scientists are trying to find out how the device works."
+      },
+      {
+        type: "phrasal verb",
+        meaning: "bịa ra, nghĩ ra",
+        promptHtml: 'make <span class="word-blank"></span> <span class="text-base sm:text-lg font-bold text-purple-700">(cần điền 1 từ)</span>',
+        answers: ["up"],
+        displayWord: "make up",
+        speakWord: "make up",
+        ipa: "/ˌmeɪk ˈʌp/",
+        example: "He made up an excuse for not completing the project."
+      },
+      {
+        type: "phrasal verb",
+        meaning: "thành công thực hiện việc khó khăn",
+        promptHtml: 'pull <span class="word-blank"></span> <span class="text-base sm:text-lg font-bold text-purple-700">(cần điền 1 từ)</span>',
+        answers: ["off"],
+        displayWord: "pull off",
+        speakWord: "pull off",
+        ipa: "/ˌpʊl ˈɒf/",
+        example: "The research team pulled off an impressive achievement."
+      },
+      {
+        type: "phrasal verb",
+        meaning: "vứt bỏ",
+        promptHtml: 'throw <span class="word-blank"></span> <span class="text-base sm:text-lg font-bold text-purple-700">(cần điền 1 từ)</span>',
+        answers: ["away"],
+        displayWord: "throw away",
+        speakWord: "throw away",
+        ipa: "/ˌθrəʊ əˈweɪ/",
+        example: "People should not throw away old electronic equipment carelessly."
+      },
+      {
+        type: "phrasal verb",
+        meaning: "tắt thiết bị",
+        promptHtml: 'turn <span class="word-blank"></span> <span class="text-base sm:text-lg font-bold text-purple-700">(cần điền 1 từ)</span>',
+        answers: ["off"],
+        displayWord: "turn off",
+        speakWord: "turn off",
+        ipa: "/ˌtɜːn ˈɒf/",
+        example: "Remember to turn off your computer before leaving."
+      },
+      {
+        type: "phrasal verb",
+        meaning: "bật thiết bị",
+        promptHtml: 'turn <span class="word-blank"></span> <span class="text-base sm:text-lg font-bold text-purple-700">(cần điền 1 từ)</span>',
+        answers: ["on"],
+        displayWord: "turn on",
+        speakWord: "turn on",
+        ipa: "/ˌtɜːn ˈɒn/",
+        example: "Press this button to turn on the machine."
+      },
+
+      // Prepositional / Adverbial phrases (check preposition, NO starting letter)
+      {
+        type: "adverbial phrase",
+        meaning: "cuối cùng (sau thời gian chờ đợi)",
+        promptHtml: '<span class="word-blank"></span> last <span class="text-base sm:text-lg font-bold text-purple-700">(cần điền 1 từ)</span>',
+        answers: ["at"],
+        displayWord: "at last",
+        speakWord: "at last",
+        ipa: "/ət ˈlɑːst/",
+        example: "After years of research, the scientists succeeded at last."
+      },
+      {
+        type: "adverbial phrase",
+        meaning: "tình cờ, ngẫu nhiên",
+        promptHtml: '<span class="word-blank"></span> chance <span class="text-base sm:text-lg font-bold text-purple-700">(cần điền 1 từ)</span>',
+        answers: ["by"],
+        displayWord: "by chance",
+        speakWord: "by chance",
+        ipa: "/baɪ ˈtʃɑːns/",
+        example: "I discovered this useful application by chance."
+      },
+      {
+        type: "adverbial phrase",
+        meaning: "theo ý kiến của tôi",
+        promptHtml: '<span class="word-blank"></span> my opinion <span class="text-base sm:text-lg font-bold text-purple-700">(cần điền 1 từ)</span>',
+        answers: ["in"],
+        displayWord: "in my opinion",
+        speakWord: "in my opinion",
+        ipa: "/ɪn maɪ əˈpɪnjən/",
+        example: "In my opinion, technology makes education more accessible."
+      },
+      {
+        type: "adverbial phrase",
+        meaning: "cuối cùng, xét cho cùng",
+        promptHtml: '<span class="word-blank"></span> the end <span class="text-base sm:text-lg font-bold text-purple-700">(cần điền 1 từ)</span>',
+        answers: ["in"],
+        displayWord: "in the end",
+        speakWord: "in the end",
+        ipa: "/ɪn ði ˈend/",
+        example: "In the end, the company developed a more affordable product."
+      },
+      {
+        type: "phrase",
+        meaning: "bị hỏng, không hoạt động",
+        promptHtml: '<span class="word-blank"></span> <span class="word-blank"></span> order <span class="text-base sm:text-lg font-bold text-purple-700">(cần điền 2 từ)</span>',
+        answers: ["out of"],
+        displayWord: "out of order",
+        speakWord: "out of order",
+        ipa: "/ˌaʊt əv ˈɔːdə(r)/",
+        example: "The computer is out of order, so we cannot use it."
+      },
+
+      // Image 2 patterns (check preposition, NO starting letter)
+      {
+        type: "adj + prep",
+        meaning: "khác với",
+        promptHtml: 'different <span class="word-blank"></span> <span class="text-base sm:text-lg font-bold text-purple-700">(cần điền 1 từ)</span>',
+        answers: ["from", "to"],
+        displayWord: "different from",
+        speakWord: "different from",
+        ipa: "/ˈdɪfrənt frəm/; /ˈdɪfrənt tuː/",
+        example: "Modern computers are different from those used fifty years ago."
+      },
+      {
+        type: "verb pattern",
+        meaning: "bắt đầu điều gì bằng",
+        promptHtml: 'begin sth <span class="word-blank"></span> <span class="text-base sm:text-lg font-bold text-purple-700">(cần điền 1 từ)</span>',
+        answers: ["with"],
+        displayWord: "begin sth with",
+        speakWord: "begin sth with",
+        ipa: "/bɪˈɡɪn ˈsʌmθɪŋ wɪð/",
+        example: "The researcher began the experiment with a simple test."
+      },
+      {
+        type: "verb pattern",
+        meaning: "ngắt kết nối cái gì khỏi",
+        promptHtml: 'disconnect sth <span class="word-blank"></span> <span class="text-base sm:text-lg font-bold text-purple-700">(cần điền 1 từ)</span>',
+        answers: ["from"],
+        displayWord: "disconnect sth from",
+        speakWord: "disconnect sth from",
+        ipa: "/ˌdɪskəˈnekt ˈsʌmθɪŋ frəm/",
+        example: "Disconnect the device from the power supply."
+      },
+      {
+        type: "verb pattern",
+        meaning: "làm đầy cái gì bằng",
+        promptHtml: 'fill sth <span class="word-blank"></span> <span class="text-base sm:text-lg font-bold text-purple-700">(cần điền 1 từ)</span>',
+        answers: ["with"],
+        displayWord: "fill sth with",
+        speakWord: "fill sth with",
+        ipa: "/ˈfɪl ˈsʌmθɪŋ wɪð/",
+        example: "The engineers filled the container with a special liquid."
+      },
+      {
+        type: "verb pattern",
+        meaning: "dẫn đến, gây ra",
+        promptHtml: 'result <span class="word-blank"></span> <span class="text-base sm:text-lg font-bold text-purple-700">(cần điền 1 từ)</span>',
+        answers: ["in"],
+        displayWord: "result in",
+        speakWord: "result in",
+        ipa: "/rɪˈzʌlt ɪn/",
+        example: "A lack of maintenance may result in equipment failure."
+      },
+      {
+        type: "noun pattern",
+        meaning: "ý tưởng về",
+        promptHtml: 'an idea <span class="word-blank"></span> <span class="text-base sm:text-lg font-bold text-purple-700">(cần điền 1 từ)</span>',
+        answers: ["about"],
+        displayWord: "an idea about",
+        speakWord: "an idea about",
+        ipa: "/ən aɪˈdɪə əˈbaʊt/",
+        example: "Scientists have developed a new idea about energy storage."
+      },
+      {
+        type: "noun pattern",
+        meaning: "một số, nhiều",
+        promptHtml: 'a number <span class="word-blank"></span> <span class="text-base sm:text-lg font-bold text-purple-700">(cần điền 1 từ)</span>',
+        answers: ["of"],
+        displayWord: "a number of",
+        speakWord: "a number of",
+        ipa: "/ə ˈnʌmbə(r) əv/",
+        example: "A number of scientists are studying this problem."
+      },
+      {
+        type: "noun pattern",
+        meaning: "lý do cho",
+        promptHtml: 'a reason <span class="word-blank"></span> <span class="text-base sm:text-lg font-bold text-purple-700">(cần điền 1 từ)</span>',
+        answers: ["for"],
+        displayWord: "a reason for",
+        speakWord: "a reason for",
+        ipa: "/ə ˈriːzən fə(r)/",
+        example: "There are several reasons for developing this technology."
+      }
+    ];
+
+    let queue = [];
+    let currentIndex = 0;
+    let score = 0;
+    let hasAnswered = false;
+    let currentItem = null;
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function normalizeAnswer(str) {
+      return String(str || "")
+        .trim()
+        .toLowerCase()
+        .replace(/[.,!?;:"'“”‘’]+/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playCorrectSfx() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.06);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.06 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.06 + 0.28);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.06);
+          osc.stop(now + idx * 0.06 + 0.3);
+        });
+      } catch (_) {}
+    }
+
+    function playWrongSfx() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        [246.94, 185.0].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.11);
+          gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.11 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.24);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.11);
+          osc.stop(now + idx * 0.11 + 0.26);
+        });
+      } catch (_) {}
+    }
+
+    function speakText(text) {
+      if (!soundEnabled || !("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const clean = String(text || "")
+          .replace(/\bsth\b/gi, "something")
+          .replace(/\bsb\b/gi, "somebody")
+          .trim();
+        const utter = new SpeechSynthesisUtterance(clean);
+        utter.lang = "en-GB";
+        utter.rate = 0.92;
+        utter.pitch = 1.0;
+        window.speechSynthesis.speak(utter);
+      } catch (_) {}
+    }
+
+    function speakCurrent() {
+      if (currentItem) speakText(currentItem.speakWord || currentItem.displayWord);
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById("icon-sound-on").classList.toggle("hidden", !soundEnabled);
+      document.getElementById("icon-sound-off").classList.toggle("hidden", soundEnabled);
+    }
+
+    function launchConfetti(big = false) {
+      if (typeof confetti !== "function") return;
+      confetti({
+        particleCount: big ? 120 : 60,
+        spread: big ? 90 : 65,
+        origin: { y: 0.65 }
+      });
+    }
+
+    function showView(id) {
+      ["view-start", "view-quiz", "view-summary"].forEach(v => {
+        document.getElementById(v).classList.toggle("hidden", v !== id);
+      });
+    }
+
+    function startGame() {
+      queue = shuffleArray(VOCAB_LIST);
+      currentIndex = 0;
+      score = 0;
+      hasAnswered = false;
+      document.getElementById("submit-status").classList.add("hidden");
+      document.getElementById("submit-btn").disabled = false;
+      document.getElementById("submit-btn").textContent = "📤 Nộp điểm";
+      showView("view-quiz");
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      hasAnswered = false;
+      currentItem = queue[currentIndex];
+      const total = queue.length;
+
+      document.getElementById("type-badge").textContent = currentItem.type;
+      document.getElementById("counter-badge").textContent = `Câu ${currentIndex + 1} / ${total}`;
+      document.getElementById("score-badge").textContent = score;
+      document.getElementById("progress-bar").style.width = `${(currentIndex / total) * 100}%`;
+
+      document.getElementById("q-meaning").textContent = currentItem.meaning;
+      document.getElementById("q-prompt").innerHTML = currentItem.promptHtml;
+
+      const inp = document.getElementById("answer-input");
+      inp.value = "";
+      inp.disabled = false;
+      inp.className = "flex-1 text-xl sm:text-2xl font-bold px-5 py-4 rounded-2xl border-2 border-purple-200 bg-[#FAF8FD] text-[#1E182E] placeholder:text-slate-400 focus:outline-none focus:border-purple-500 focus:bg-white transition-all";
+
+      const checkBtn = document.getElementById("check-btn");
+      checkBtn.disabled = false;
+      checkBtn.classList.remove("opacity-50", "cursor-not-allowed");
+
+      document.getElementById("feedback-panel").classList.add("hidden");
+      setTimeout(() => inp.focus(), 50);
+    }
+
+    function checkAnswer() {
+      if (hasAnswered || !currentItem) return;
+      const inp = document.getElementById("answer-input");
+      const raw = inp.value;
+      if (!raw.trim()) {
+        inp.focus();
+        return;
+      }
+
+      hasAnswered = true;
+      inp.disabled = true;
+
+      const checkBtn = document.getElementById("check-btn");
+      checkBtn.disabled = true;
+      checkBtn.classList.add("opacity-50", "cursor-not-allowed");
+
+      const normUser = normalizeAnswer(raw);
+      const isCorrect = currentItem.answers.some(ans => normalizeAnswer(ans) === normUser);
+
+      const banner = document.getElementById("feedback-banner");
+      const statusEl = document.getElementById("feedback-status");
+
+      if (isCorrect) {
+        score++;
+        document.getElementById("score-badge").textContent = score;
+        playCorrectSfx();
+        launchConfetti(false);
+        inp.className = "flex-1 text-xl sm:text-2xl font-bold px-5 py-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-950 transition-all";
+        banner.className = "rounded-2xl p-5 border-2 mb-4 bg-emerald-50/90 border-emerald-300";
+        statusEl.innerHTML = `<span class="text-emerald-800">✅ Chính xác!</span>`;
+      } else {
+        playWrongSfx();
+        inp.className = "flex-1 text-xl sm:text-2xl font-bold px-5 py-4 rounded-2xl border-2 border-rose-500 bg-rose-50 text-rose-950 transition-all";
+        banner.className = "rounded-2xl p-5 border-2 mb-4 bg-rose-50/90 border-rose-300";
+        statusEl.innerHTML = `<span class="text-rose-800">❌ Chưa chính xác — hãy đối chiếu đáp án bên dưới!</span>`;
+        const card = document.getElementById("quiz-card");
+        card.classList.remove("animate-shake");
+        void card.offsetWidth;
+        card.classList.add("animate-shake");
+      }
+
+      document.getElementById("fb-word").textContent = currentItem.displayWord;
+      document.getElementById("fb-ipa").textContent = currentItem.ipa;
+      document.getElementById("fb-example").textContent = currentItem.example;
+
+      const total = queue.length;
+      document.getElementById("progress-bar").style.width = `${((currentIndex + 1) / total) * 100}%`;
+      document.getElementById("next-btn-label").textContent =
+        currentIndex >= total - 1 ? "Hoàn thành & Xem điểm (Enter) →" : "Câu tiếp theo (Enter) →";
+
+      document.getElementById("feedback-panel").classList.remove("hidden");
+      setTimeout(() => speakCurrent(), 180);
+    }
+
+    function nextQuestion() {
+      if (!hasAnswered) return;
+      if (currentIndex < queue.length - 1) {
+        currentIndex++;
+        loadQuestion();
+      } else {
+        showSummary();
+      }
+    }
+
+    function showSummary() {
+      const total = queue.length;
+      const scale10 = ((score / total) * 10).toFixed(1);
+      const pct = Math.round((score / total) * 100);
+
+      document.getElementById("sum-raw").textContent = `${score}/${total}`;
+      document.getElementById("sum-scale10").textContent = scale10;
+      document.getElementById("sum-percent").textContent = `${pct}%`;
+
+      document.getElementById("hidden-score").value = score;
+      document.getElementById("hidden-total").value = total;
+
+      showView("view-summary");
+      launchConfetti(true);
+    }
+
+    async function submitScore(e) {
+      e.preventDefault();
+      const form = document.getElementById("submit-score-form");
+      const btn = document.getElementById("submit-btn");
+      const status = document.getElementById("submit-status");
+
+      const formData = new FormData(form);
+      const body = new URLSearchParams();
+      for (const [k, v] of formData.entries()) {
+        body.append(k, v);
+      }
+
+      btn.disabled = true;
+      btn.textContent = "⏳ Đang gửi điểm...";
+      status.classList.add("hidden");
+
+      try {
+        await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+          body: body.toString(),
+          mode: "no-cors"
+        });
+        status.textContent = "✅ Đã gửi điểm thành công!";
+        status.className = "mt-3 text-sm font-bold text-center text-emerald-700";
+        btn.textContent = "✅ Đã nộp điểm";
+      } catch (err) {
+        status.textContent = "⚠️ Có lỗi khi gửi điểm. Vui lòng thử lại!";
+        status.className = "mt-3 text-sm font-bold text-center text-rose-700";
+        btn.disabled = false;
+        btn.textContent = "📤 Nộp điểm lại";
+      }
+      status.classList.remove("hidden");
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" || e.repeat) return;
+      const inQuiz = !document.getElementById("view-quiz").classList.contains("hidden");
+      if (!inQuiz) return;
+      e.preventDefault();
+      if (!hasAnswered) {
+        checkAnswer();
+      } else {
+        nextQuestion();
+      }
+    });
+  </script>
+</body>
+</html>
